@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Diff Checker & Word Counter — QuickTools Hub</title>
+  <meta name="description" content="Compare two texts line-by-line and count words, characters, lines, and reading time instantly." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="image-optimizer.html">Image</a>
+        <a href="qr-generator.html">QR Code</a>
+        <a href="markdown-html.html">Markdown</a>
+        <a href="security-gen.html">Security</a>
+        <a class="active" href="text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Text Diff & Word Counter</h1>
+    <p style="color:var(--muted)">Compare two text blocks line-by-line and inspect word and character counts.</p>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="compare()">Compare Texts</button>
+        <span id="summary" style="color:var(--muted);font-size:0.9rem;"></span>
+      </div>
+      <div class="tool-grid">
+        <div>
+          <label for="left">Original Text</label>
+          <textarea id="left" placeholder="Paste original text..."></textarea>
+        </div>
+        <div>
+          <label for="right">Modified Text</label>
+          <textarea id="right" placeholder="Paste modified text..."></textarea>
+        </div>
+      </div>
+      <div id="diffOut" style="margin-top:16px;font-family:monospace;font-size:0.9rem;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px;white-space:pre-wrap;"></div>
+    </div>
+
+    <div class="ad-slot">AdSense / Sponsor Slot — Text & QA Tools</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub</span>
+      <span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared.js"></script>
+  <script>
+    function compare() {
+      const a = document.getElementById('left').value.split(/\r?\n/);
+      const b = document.getElementById('right').value.split(/\r?\n/);
+      const max = Math.max(a.length, b.length);
+      const out = document.getElementById('diffOut');
+      out.innerHTML = '';
+      let diffs = 0;
+      for (let i = 0; i < max; i++) {
+        const la = a[i] ?? '', lb = b[i] ?? '';
+        if (la === lb) {
+          const d = document.createElement('div');
+          d.textContent = `  ${i + 1}: ${la}`;
+          out.appendChild(d);
+        } else {
+          diffs++;
+          if (a[i] !== undefined) {
+            const d1 = document.createElement('div');
+            d1.style.color = '#ef4444';
+            d1.textContent = `- ${i + 1}: ${la}`;
+            out.appendChild(d1);
+          }
+          if (b[i] !== undefined) {
+            const d2 = document.createElement('div');
+            d2.style.color = '#10b981';
+            d2.textContent = `+ ${i + 1}: ${lb}`;
+            out.appendChild(d2);
+          }
+        }
+      }
+      const words = document.getElementById('right').value.trim() ? document.getElementById('right').value.trim().split(/\s+/).length : 0;
+      document.getElementById('summary').textContent = `${diffs} differing line(s) · Modified: ${words} words, ${document.getElementById('right').value.length} chars`;
+    }
+  </script>
+</body>
+</html>

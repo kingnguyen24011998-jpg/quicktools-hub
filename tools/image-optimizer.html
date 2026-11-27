@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Compressor & WebP/PNG/JPG Converter — QuickTools Hub</title>
+  <meta name="description" content="Compress and convert images to WebP, JPEG, or PNG directly in your browser with zero uploads." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a class="active" href="image-optimizer.html">Image</a>
+        <a href="qr-generator.html">QR Code</a>
+        <a href="markdown-html.html">Markdown</a>
+        <a href="security-gen.html">Security</a>
+        <a href="text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Image Compressor & Converter</h1>
+    <p style="color:var(--muted)">Resize, compress, and convert PNG, JPG, and WebP images 100% locally in your browser.</p>
+
+    <div class="panel">
+      <div class="toolbar">
+        <input type="file" id="fileInput" accept="image/*" />
+        <select id="format" style="width:auto">
+          <option value="image/webp">WebP (Smallest)</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG</option>
+        </select>
+        <label style="margin:0;display:flex;align-items:center;gap:8px;">
+          Quality: <span id="qVal">80%</span>
+          <input type="range" id="quality" min="10" max="100" value="80" />
+        </label>
+        <button type="button" onclick="processImage()">Compress & Convert</button>
+        <a id="downloadBtn" class="btn secondary" style="display:none" download="optimized">Download Image</a>
+      </div>
+
+      <div id="info" class="status-msg"></div>
+      <div style="margin-top:16px;text-align:center;">
+        <img id="preview" style="max-width:100%;max-height:420px;border-radius:8px;display:none;border:1px solid var(--border);" alt="Optimized preview" />
+      </div>
+    </div>
+
+    <div class="ad-slot">AdSense / Sponsor Slot — Image & Media Tools</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub</span>
+      <span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared.js"></script>
+  <script>
+    const qInput = document.getElementById('quality');
+    const qVal = document.getElementById('qVal');
+    qInput.addEventListener('input', () => qVal.textContent = qInput.value + '%');
+
+    let loadedFile = null;
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      loadedFile = e.target.files[0] || null;
+      if (loadedFile) processImage();
+    });
+
+    function processImage() {
+      if (!loadedFile) {
+        document.getElementById('info').textContent = 'Please select an image file first.';
+        return;
+      }
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const mime = document.getElementById('format').value;
+          const q = Number(qInput.value) / 100;
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const preview = document.getElementById('preview');
+            preview.src = url;
+            preview.style.display = 'inline-block';
+            const ext = mime.split('/')[1];
+            const dl = document.getElementById('downloadBtn');
+            dl.href = url;
+            dl.download = loadedFile.name.replace(/\.[^.]+$/, '') + '.' + ext;
+            dl.style.display = 'inline-flex';
+            const saved = (((loadedFile.size - blob.size) / loadedFile.size) * 100).toFixed(1);
+            const info = document.getElementById('info');
+            info.className = 'status-msg status-ok';
+            info.textContent = `Original: ${(loadedFile.size/1024).toFixed(1)} KB → Optimized: ${(blob.size/1024).toFixed(1)} KB (${saved}% change) • ${img.naturalWidth}×${img.naturalHeight}px`;
+          }, mime, q);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(loadedFile);
+    }
+  </script>
+</body>
+</html>

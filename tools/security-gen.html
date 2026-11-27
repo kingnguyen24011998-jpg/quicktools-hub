@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password, UUID v4 & SHA-256 Generator — QuickTools Hub</title>
+  <meta name="description" content="Generate strong random passwords, UUID v4 identifiers, and SHA-256 hashes locally using Web Crypto API." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="image-optimizer.html">Image</a>
+        <a href="qr-generator.html">QR Code</a>
+        <a href="markdown-html.html">Markdown</a>
+        <a class="active" href="security-gen.html">Security</a>
+        <a href="text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Password, UUID v4 & SHA-256 Generator</h1>
+    <p style="color:var(--muted)">Cryptographically secure generation powered by your browser's Web Crypto API.</p>
+
+    <div class="panel" style="margin-bottom:18px;">
+      <h3 style="margin-top:0">Strong Password</h3>
+      <div class="toolbar">
+        <label style="margin:0;">Length: <input type="number" id="len" value="20" min="8" max="64" style="width:80px;display:inline-block" /></label>
+        <button type="button" onclick="genPass()">Generate</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('passOut').value)">Copy</button>
+      </div>
+      <input type="text" id="passOut" readonly />
+    </div>
+
+    <div class="panel" style="margin-bottom:18px;">
+      <h3 style="margin-top:0">UUID v4</h3>
+      <div class="toolbar">
+        <button type="button" onclick="genUuid()">Generate UUID</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('uuidOut').value)">Copy</button>
+      </div>
+      <input type="text" id="uuidOut" readonly />
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0">SHA-256 Hash</h3>
+      <label for="hashIn">Input Text</label>
+      <input type="text" id="hashIn" placeholder="Type text to hash..." oninput="genHash()" />
+      <div class="toolbar">
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('hashOut').value)">Copy Hash</button>
+      </div>
+      <input type="text" id="hashOut" readonly placeholder="SHA-256 hex..." />
+    </div>
+
+    <div class="ad-slot">AdSense / Sponsor Slot — Security & Developer Tools</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub</span>
+      <span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared.js"></script>
+  <script>
+    function genPass() {
+      const len = Math.max(8, Math.min(64, Number(document.getElementById('len').value) || 20));
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+';
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      document.getElementById('passOut').value = Array.from(arr, n => chars[n % chars.length]).join('');
+    }
+    function genUuid() {
+      document.getElementById('uuidOut').value = crypto.randomUUID();
+    }
+    async function genHash() {
+      const txt = document.getElementById('hashIn').value;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+      document.getElementById('hashOut').value = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    genPass();
+    genUuid();
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free QR Code & WiFi QR Generator — QuickTools Hub</title>
+  <meta name="description" content="Generate instant QR codes for URLs, text, and WiFi networks in your browser and download PNG." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="image-optimizer.html">Image</a>
+        <a class="active" href="qr-generator.html">QR Code</a>
+        <a href="markdown-html.html">Markdown</a>
+        <a href="security-gen.html">Security</a>
+        <a href="text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>QR Code & WiFi QR Generator</h1>
+    <p style="color:var(--muted)">Create QR codes for links, text, or instant WiFi sharing and download as PNG.</p>
+
+    <div class="panel">
+      <div class="tool-grid">
+        <div>
+          <label for="qrText">URL or Text</label>
+          <input type="text" id="qrText" value="https://example.com" />
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <label>Or Quick WiFi QR</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input type="text" id="ssid" placeholder="WiFi Name (SSID)" />
+              <input type="text" id="wpass" placeholder="WiFi Password" />
+            </div>
+            <div class="toolbar">
+              <button type="button" onclick="generateQr(document.getElementById('qrText').value)">Generate URL/Text QR</button>
+              <button type="button" class="secondary" onclick="makeWifi()">Generate WiFi QR</button>
+              <button type="button" class="secondary" onclick="downloadQr()">Download PNG</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;min-height:240px;background:var(--surface-2);border-radius:8px;padding:16px;">
+          <div id="qrcode" style="background:#fff;padding:12px;border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-slot">AdSense / Sponsor Slot — QR & Marketing Tools</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub</span>
+      <span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    const box = document.getElementById('qrcode');
+    function generateQr(text) {
+      if (!text) return;
+      box.innerHTML = '';
+      if (typeof QRCode === 'undefined') {
+        box.textContent = 'QR library loading failed (offline).';
+        return;
+      }
+      new QRCode(box, { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    }
+    function makeWifi() {
+      const s = document.getElementById('ssid').value.trim();
+      const p = document.getElementById('wpass').value;
+      if (!s) return qtToast('Enter WiFi SSID first');
+      const payload = `WIFI:T:WPA;S:${s};P:${p};;`;
+      document.getElementById('qrText').value = payload;
+      generateQr(payload);
+    }
+    function downloadQr() {
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+      if (!url) return;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'qrcode.png';
+      a.click();
+    }
+    generateQr('https://example.com');
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEX ↔ RGB ↔ HSL Color Converter — QuickTools Hub</title>
+  <meta name="description" content="Convert CSS colors between HEX, RGB, and HSL formats with a live color picker and one-click copy." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="base64-url.html">Base64/URL</a>
+        <a href="jwt-decoder.html">JWT</a>
+        <a href="timestamp-converter.html">Timestamp</a>
+        <a class="active" href="color-converter.html">Color</a>
+        <a href="security-gen.html">Security</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <h1>HEX ↔ RGB ↔ HSL Color Converter</h1>
+    <p style="color:var(--muted)">Pick any color or enter HEX to get instant CSS RGB and HSL values.</p>
+    <div class="panel">
+      <div class="toolbar">
+        <input type="color" id="picker" value="#38bdf8" oninput="fromHex(this.value)" style="width:60px;height:40px;padding:2px;cursor:pointer;" />
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('hex').value)">Copy HEX</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('rgb').value)">Copy RGB</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('hsl').value)">Copy HSL</button>
+      </div>
+      <div class="grid">
+        <div><label for="hex">HEX</label><input type="text" id="hex" value="#38bdf8" oninput="fromHex(this.value)" /></div>
+        <div><label for="rgb">RGB</label><input type="text" id="rgb" readonly /></div>
+        <div><label for="hsl">HSL</label><input type="text" id="hsl" readonly /></div>
+      </div>
+    </div>
+    <div class="ad-slot">AdSense / Sponsor Slot — Design & CSS Tools</div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© 2026 QuickTools Hub</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    function fromHex(hex) {
+      const m = hex.trim().replace('#', '');
+      if (!/^[0-9a-fA-F]{6}$/.test(m)) return;
+      document.getElementById('picker').value = '#' + m;
+      document.getElementById('hex').value = '#' + m.toLowerCase();
+      const r = parseInt(m.slice(0,2), 16), g = parseInt(m.slice(2,4), 16), b = parseInt(m.slice(4,6), 16);
+      document.getElementById('rgb').value = `rgb(${r}, ${g}, ${b})`;
+      const rn = r/255, gn = g/255, bn = b/255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (d !== 0) {
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === rn ? ((gn - bn) / d + (gn < bn ? 6 : 0)) : max === gn ? ((bn - rn) / d + 2) : ((rn - gn) / d + 4);
+        h /= 6;
+      }
+      document.getElementById('hsl').value = `hsl(${Math.round(h*360)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)`;
+    }
+    fromHex('#38bdf8');
+  </script>
+</body>
+</html>

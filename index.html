@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickTools Hub — Free Privacy-First Online Developer & File Tools</title>
+  <meta name="description" content="Free, instant, 100% browser-based tools: JSON to CSV converter, image compressor, QR code generator, Markdown to HTML, password & SHA-256 generator, and text diff." />
+  <meta property="og:title" content="QuickTools Hub — Free Privacy-First Online Tools" />
+  <meta property="og:description" content="Fast, zero-upload browser utilities for developers, creators, and everyday productivity." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QuickTools Hub",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">QT</span>
+        <span>QuickTools Hub</span>
+      </a>
+      <nav class="nav-links">
+        <a href="tools/json-csv.html">JSON/CSV</a>
+        <a href="tools/image-optimizer.html">Image</a>
+        <a href="tools/qr-generator.html">QR Code</a>
+        <a href="tools/markdown-html.html">Markdown</a>
+        <a href="tools/security-gen.html">Security</a>
+        <a href="tools/text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">100% Client-Side • Zero Uploads • Always Free</span>
+      <h1>Fast, Privacy-First Tools That Run Right in Your Browser</h1>
+      <p>Convert data, compress images, generate QR codes, preview Markdown, and compare text instantly — your files never leave your device.</p>
+    </section>
+
+    <section class="grid">
+      <a class="card" href="tools/json-csv.html">
+        <div>
+          <h3>JSON Formatter & JSON ↔ CSV</h3>
+          <p>Validate, beautify, minify JSON, and convert between JSON arrays and CSV spreadsheets in one click.</p>
+        </div>
+        <span class="card-tag">Data & Dev →</span>
+      </a>
+
+      <a class="card" href="tools/image-optimizer.html">
+        <div>
+          <h3>Image Compressor & Converter</h3>
+          <p>Compress and convert PNG, JPG, and WebP images locally using HTML5 Canvas with live size savings.</p>
+        </div>
+        <span class="card-tag">Media & Web →</span>
+      </a>
+
+      <a class="card" href="tools/qr-generator.html">
+        <div>
+          <h3>QR Code & WiFi QR Generator</h3>
+          <p>Generate crisp QR codes for URLs, text, or WiFi credentials and download as PNG immediately.</p>
+        </div>
+        <span class="card-tag">Marketing & Utility →</span>
+      </a>
+
+      <a class="card" href="tools/markdown-html.html">
+        <div>
+          <h3>Markdown ↔ HTML Live Studio</h3>
+          <p>Write Markdown with real-time HTML preview, word stats, and instant clean HTML export.</p>
+        </div>
+        <span class="card-tag">Writing & Docs →</span>
+      </a>
+
+      <a class="card" href="tools/security-gen.html">
+        <div>
+          <h3>Password, UUID & SHA-256</h3>
+          <p>Generate cryptographically secure passwords, v4 UUIDs, and SHA-256 hashes using Web Crypto API.</p>
+        </div>
+        <span class="card-tag">Security →</span>
+      </a>
+
+      <a class="card" href="tools/text-diff.html">
+        <div>
+          <h3>Text Diff & Word Counter</h3>
+          <p>Compare two text blocks line-by-line and check words, characters, and estimated reading time.</p>
+        </div>
+        <span class="card-tag">Editing & QA →</span>
+      </a>
+
+      <a class="card" href="tools/base64-url.html">
+        <div>
+          <h3>Base64 & URL Encoder/Decoder</h3>
+          <p>Encode and decode Base64 strings and URLs with UTF-8 support directly in your browser.</p>
+        </div>
+        <span class="card-tag">Encoding →</span>
+      </a>
+
+      <a class="card" href="tools/jwt-decoder.html">
+        <div>
+          <h3>JWT Decoder & Inspector</h3>
+          <p>Inspect JWT header, payload, and expiration dates locally without exposing tokens online.</p>
+        </div>
+        <span class="card-tag">Auth & API →</span>
+      </a>
+
+      <a class="card" href="tools/timestamp-converter.html">
+        <div>
+          <h3>Unix Timestamp Converter</h3>
+          <p>Convert epoch timestamps (seconds or ms) to UTC/ISO-8601 and local dates instantaneously.</p>
+        </div>
+        <span class="card-tag">Time & Logs →</span>
+      </a>
+
+      <a class="card" href="tools/color-converter.html">
+        <div>
+          <h3>HEX ↔ RGB ↔ HSL Color Converter</h3>
+          <p>Pick colors and convert CSS values between HEX, RGB, and HSL with one-click copy.</p>
+        </div>
+        <span class="card-tag">Design & CSS →</span>
+      </a>
+    </section>
+
+    <div class="ad-slot" id="ad-slot-home">
+      Sponsor / AdSense Slot (728×90 or Responsive) — Ready for Google AdSense / EthicalAds
+    </div>
+
+    <section class="pro-banner">
+      <div>
+        <h3 style="margin:0 0 4px;">Want the Offline Desktop Pack & Developer Templates?</h3>
+        <p style="margin:0;color:var(--muted);font-size:0.94rem;">Download the standalone offline bundle + full white-label source code for all 10 tools.</p>
+      </div>
+      <a class="btn" href="pro-bundle.html">Get Pro Bundle ($9)</a>
+    </section>
+
+    <section class="faq">
+      <h2>Frequently Asked Questions</h2>
+      <details>
+        <summary>Are my files or data uploaded to any server?</summary>
+        <p>No. Every tool on QuickTools Hub runs 100% locally inside your browser using JavaScript, Canvas, and Web Crypto APIs.</p>
+      </details>
+      <details>
+        <summary>Is QuickTools Hub free to use?</summary>
+        <p>Yes, all online tools are completely free with no usage limits or sign-up required.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub — Built for speed & privacy.</span>
+      <span><a href="sitemap.xml">Sitemap</a> · <a href="privacy.html">Privacy Policy</a></span>
+    </div>
+  </footer>
+
+  <script src="shared.js"></script>
+</body>
+</html>

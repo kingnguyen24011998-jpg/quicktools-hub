@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown to HTML Live Editor & Preview — QuickTools Hub</title>
+  <meta name="description" content="Write Markdown and preview clean HTML in real time with instant copy and export." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="image-optimizer.html">Image</a>
+        <a href="qr-generator.html">QR Code</a>
+        <a class="active" href="markdown-html.html">Markdown</a>
+        <a href="security-gen.html">Security</a>
+        <a href="text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Markdown ↔ HTML Live Studio</h1>
+    <p style="color:var(--muted)">Write Markdown on the left and get instant live preview and clean HTML output.</p>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="qtCopy(lastHtml)">Copy HTML</button>
+        <span id="stats" style="color:var(--muted);font-size:0.88rem;"></span>
+      </div>
+      <div class="tool-grid">
+        <div>
+          <label for="md">Markdown</label>
+          <textarea id="md"># QuickTools Hub
+
+Write **bold**, *italic*, `inline code`, and [links](https://example.com).
+
+- Fast client-side preview
+- Zero server uploads
+- Clean HTML export</textarea>
+        </div>
+        <div>
+          <label>Live Preview</label>
+          <div id="preview" style="min-height:260px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-slot">AdSense / Sponsor Slot — Writing & Docs Tools</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub</span>
+      <span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared.js"></script>
+  <script>
+    const mdEl = document.getElementById('md');
+    const previewEl = document.getElementById('preview');
+    const statsEl = document.getElementById('stats');
+    let lastHtml = '';
+
+    function esc(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function mdToHtml(src) {
+      const lines = src.split(/\r?\n/);
+      let html = '', inList = false;
+      for (let line of lines) {
+        if (/^###\s+(.+)/.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += `<h3>${inline(RegExp.$1)}</h3>`; }
+        else if (/^##\s+(.+)/.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += `<h2>${inline(RegExp.$1)}</h2>`; }
+        else if (/^#\s+(.+)/.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += `<h1>${inline(RegExp.$1)}</h1>`; }
+        else if (/^[-*]\s+(.+)/.test(line)) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${inline(RegExp.$1)}</li>`; }
+        else if (!line.trim()) { if (inList) { html += '</ul>'; inList = false; } }
+        else { if (inList) { html += '</ul>'; inList = false; } html += `<p>${inline(line)}</p>`; }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function inline(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    }
+
+    function render() {
+      lastHtml = mdToHtml(mdEl.value);
+      previewEl.innerHTML = lastHtml;
+      const words = mdEl.value.trim() ? mdEl.value.trim().split(/\s+/).length : 0;
+      statsEl.textContent = `${words} words · ${mdEl.value.length} chars`;
+    }
+
+    mdEl.addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

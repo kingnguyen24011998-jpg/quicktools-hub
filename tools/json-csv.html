@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON Formatter & JSON to CSV Converter — QuickTools Hub</title>
+  <meta name="description" content="Free online JSON formatter, validator, minifier, and bidirectional JSON to CSV converter. 100% client-side in your browser." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a class="active" href="json-csv.html">JSON/CSV</a>
+        <a href="image-optimizer.html">Image</a>
+        <a href="qr-generator.html">QR Code</a>
+        <a href="markdown-html.html">Markdown</a>
+        <a href="security-gen.html">Security</a>
+        <a href="text-diff.html">Diff</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>JSON Formatter & JSON ↔ CSV Converter</h1>
+    <p style="color:var(--muted)">Validate, format, minify JSON, or convert between JSON arrays and CSV spreadsheets locally.</p>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="formatJson(2)">Format JSON</button>
+        <button type="button" class="secondary" onclick="formatJson(0)">Minify JSON</button>
+        <button type="button" onclick="jsonToCsv()">JSON → CSV</button>
+        <button type="button" class="secondary" onclick="csvToJson()">CSV → JSON</button>
+        <button type="button" class="secondary" onclick="loadSample()">Load Sample</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('output').value)">Copy Output</button>
+        <button type="button" class="secondary" onclick="downloadOutput()">Download</button>
+      </div>
+
+      <div class="tool-grid">
+        <div>
+          <label for="input">Input (JSON or CSV)</label>
+          <textarea id="input" placeholder='Paste JSON or CSV here...'></textarea>
+        </div>
+        <div>
+          <label for="output">Output</label>
+          <textarea id="output" readonly placeholder="Result will appear here..."></textarea>
+        </div>
+      </div>
+      <div id="status" class="status-msg"></div>
+    </div>
+
+    <div class="ad-slot">AdSense / Sponsor Slot — JSON & Data Tools</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 QuickTools Hub</span>
+      <span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared.js"></script>
+  <script>
+    const inputEl = document.getElementById('input');
+    const outputEl = document.getElementById('output');
+    const statusEl = document.getElementById('status');
+    let lastExt = 'json';
+
+    function setStatus(msg, ok = true) {
+      statusEl.textContent = msg;
+      statusEl.className = 'status-msg ' + (ok ? 'status-ok' : 'status-err');
+    }
+
+    function formatJson(spaces) {
+      try {
+        const parsed = JSON.parse(inputEl.value);
+        outputEl.value = JSON.stringify(parsed, null, spaces);
+        lastExt = 'json';
+        setStatus(spaces ? 'Valid JSON formatted.' : 'Valid JSON minified.');
+      } catch (e) {
+        setStatus('Invalid JSON: ' + e.message, false);
+      }
+    }
+
+    function escapeCsv(val) {
+      const s = val === null || val === undefined ? '' : String(val);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function jsonToCsv() {
+      try {
+        const data = JSON.parse(inputEl.value);
+        const rows = Array.isArray(data) ? data : [data];
+        if (!rows.length || typeof rows[0] !== 'object') {
+          return setStatus('Provide a JSON array of objects.', false);
+        }
+        const headers = Array.from(new Set(rows.flatMap(r => Object.keys(r || {}))));
+        const lines = [headers.map(escapeCsv).join(',')];
+        for (const r of rows) {
+          lines.push(headers.map(h => escapeCsv(typeof r?.[h] === 'object' && r?.[h] !== null ? JSON.stringify(r[h]) : r?.[h])).join(','));
+        }
+        outputEl.value = lines.join('\n');
+        lastExt = 'csv';
+        setStatus(`Converted ${rows.length} rows to CSV.`);
+      } catch (e) {
+        setStatus('Error: ' + e.message, false);
+      }
+    }
+
+    function parseCsvLine(line) {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { res.push(cur); cur = ''; }
+          else cur += ch;
+        }
+      }
+      res.push(cur);
+      return res;
+    }
+
+    function csvToJson() {
+      const lines = inputEl.value.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return setStatus('Provide CSV with header and at least one row.', false);
+      const headers = parseCsvLine(lines[0]);
+      const out = lines.slice(1).map(l => {
+        const cols = parseCsvLine(l);
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = cols[idx] ?? '');
+        return obj;
+      });
+      outputEl.value = JSON.stringify(out, null, 2);
+      lastExt = 'json';
+      setStatus(`Converted ${out.length} CSV rows to JSON.`);
+    }
+
+    function loadSample() {
+      inputEl.value = JSON.stringify([
+        { id: 1, name: "Alice", role: "Developer", plan: "Pro" },
+        { id: 2, name: "Bob", role: "Designer", plan: "Free" }
+      ], null, 2);
+      formatJson(2);
+    }
+
+    function downloadOutput() {
+      if (!outputEl.value) return;
+      const blob = new Blob([outputEl.value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'output.' + lastExt;
+      a.click();
+    }
+  </script>
+</body>
+</html>

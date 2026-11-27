@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unix Timestamp Converter Online — QuickTools Hub</title>
+  <meta name="description" content="Convert Unix epoch timestamps (seconds or milliseconds) to human-readable UTC and local dates, and vice versa." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="base64-url.html">Base64/URL</a>
+        <a href="jwt-decoder.html">JWT</a>
+        <a class="active" href="timestamp-converter.html">Timestamp</a>
+        <a href="color-converter.html">Color</a>
+        <a href="security-gen.html">Security</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Unix Timestamp Converter</h1>
+    <p style="color:var(--muted)">Convert between Unix epoch timestamps (seconds / ms) and ISO-8601 / local time.</p>
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="useNow()">Current Timestamp</button>
+        <button type="button" class="secondary" onclick="fromTs()">Timestamp → Date</button>
+        <button type="button" class="secondary" onclick="toTs()">Date → Timestamp</button>
+      </div>
+      <div class="tool-grid">
+        <div>
+          <label for="ts">Unix Timestamp (sec or ms)</label>
+          <input type="text" id="ts" />
+        </div>
+        <div>
+          <label for="iso">ISO-8601 / Date String</label>
+          <input type="text" id="iso" />
+        </div>
+      </div>
+      <div id="out" class="status-msg status-ok" style="margin-top:14px;"></div>
+    </div>
+    <div class="ad-slot">AdSense / Sponsor Slot — Time & Dev Tools</div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© 2026 QuickTools Hub</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    function useNow() {
+      const now = Date.now();
+      document.getElementById('ts').value = Math.floor(now / 1000);
+      fromTs();
+    }
+    function fromTs() {
+      const raw = Number(document.getElementById('ts').value.trim());
+      if (Number.isNaN(raw)) return;
+      const ms = raw > 1e12 ? raw : raw * 1000;
+      const d = new Date(ms);
+      document.getElementById('iso').value = d.toISOString();
+      document.getElementById('out').textContent = `UTC: ${d.toUTCString()} | Local: ${d.toLocaleString()}`;
+    }
+    function toTs() {
+      const d = new Date(document.getElementById('iso').value.trim());
+      if (Number.isNaN(d.getTime())) { document.getElementById('out').textContent = 'Invalid date string.'; return; }
+      document.getElementById('ts').value = Math.floor(d.getTime() / 1000);
+      document.getElementById('out').textContent = `Seconds: ${Math.floor(d.getTime() / 1000)} | Milliseconds: ${d.getTime()}`;
+    }
+    useNow();
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base64 & URL Encoder / Decoder Online — QuickTools Hub</title>
+  <meta name="description" content="Encode and decode Base64 strings and URLs instantly in your browser. 100% private client-side tool." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
+      <nav class="nav-links">
+        <a href="json-csv.html">JSON/CSV</a>
+        <a href="image-optimizer.html">Image</a>
+        <a href="qr-generator.html">QR Code</a>
+        <a class="active" href="base64-url.html">Base64/URL</a>
+        <a href="jwt-decoder.html">JWT</a>
+        <a href="timestamp-converter.html">Timestamp</a>
+        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Base64 & URL Encoder / Decoder</h1>
+    <p style="color:var(--muted)">Convert text to Base64 or URL-encoded format and decode back locally with UTF-8 support.</p>
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="run('b64e')">Base64 Encode</button>
+        <button type="button" class="secondary" onclick="run('b64d')">Base64 Decode</button>
+        <button type="button" onclick="run('urle')">URL Encode</button>
+        <button type="button" class="secondary" onclick="run('urld')">URL Decode</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('out').value)">Copy</button>
+      </div>
+      <div class="tool-grid">
+        <div><label for="inp">Input</label><textarea id="inp" placeholder="Paste text, Base64, or URL..."></textarea></div>
+        <div><label for="out">Output</label><textarea id="out" readonly placeholder="Result..."></textarea></div>
+      </div>
+      <div id="st" class="status-msg"></div>
+    </div>
+    <div class="ad-slot">AdSense / Sponsor Slot — Encoding & Dev Tools</div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© 2026 QuickTools Hub</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    function run(mode) {
+      const inp = document.getElementById('inp').value;
+      const out = document.getElementById('out');
+      const st = document.getElementById('st');
+      try {
+        if (mode === 'b64e') out.value = btoa(unescape(encodeURIComponent(inp)));
+        else if (mode === 'b64d') out.value = decodeURIComponent(escape(atob(inp.trim())));
+        else if (mode === 'urle') out.value = encodeURIComponent(inp);
+        else if (mode === 'urld') out.value = decodeURIComponent(inp);
+        st.className = 'status-msg status-ok'; st.textContent = 'Done.';
+      } catch (e) {
+        st.className = 'status-msg status-err'; st.textContent = 'Error: ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
