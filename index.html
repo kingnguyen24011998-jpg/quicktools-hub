@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickTools Hub — Free Privacy-First Online Developer & File Tools</title>
-  <meta name="description" content="Free, instant, 100% browser-based tools: JSON to CSV converter, image compressor, QR code generator, Markdown to HTML, password & SHA-256 generator, and text diff." />
-  <meta property="og:title" content="QuickTools Hub — Free Privacy-First Online Tools" />
-  <meta property="og:description" content="Fast, zero-upload browser utilities for developers, creators, and everyday productivity." />
+  <title>QuickTools — Fast Browser Utilities for Developers & Creators</title>
+  <meta name="description" content="12 fast, zero-upload browser utilities: JSON to CSV, Regex Tester, Cron Parser, JWT Decoder, Image Compressor, QR Generator, Markdown Studio, and more." />
+  <meta property="og:title" content="QuickTools — Fast Browser Utilities" />
+  <meta property="og:description" content="12 zero-upload tools that run directly in your browser tab." />
   <meta property="og:type" content="website" />
   <link rel="stylesheet" href="styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "QuickTools Hub",
+    "name": "QuickTools",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Any",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -21,145 +21,188 @@
   </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-badge">QT</span>
-        <span>QuickTools Hub</span>
-      </a>
-      <nav class="nav-links">
-        <a href="tools/json-csv.html">JSON/CSV</a>
-        <a href="tools/image-optimizer.html">Image</a>
-        <a href="tools/qr-generator.html">QR Code</a>
-        <a href="tools/markdown-html.html">Markdown</a>
-        <a href="tools/security-gen.html">Security</a>
-        <a href="tools/text-diff.html">Diff</a>
-        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
-      </nav>
-    </div>
-  </header>
+  <header class="site-header"></header>
 
   <main class="container">
     <section class="hero">
-      <span class="pill">100% Client-Side • Zero Uploads • Always Free</span>
-      <h1>Fast, Privacy-First Tools That Run Right in Your Browser</h1>
-      <p>Convert data, compress images, generate QR codes, preview Markdown, and compare text instantly — your files never leave your device.</p>
+      <div class="hero-top">
+        <div>
+          <h1>Everyday dev &amp; file utilities.<br />Zero uploads.</h1>
+          <p>Twelve lightweight tools that run entirely inside your browser tab—no accounts, no rate limits, and nothing sent to a server.</p>
+        </div>
+      </div>
+
+      <div class="search-bar-wrap">
+        <div class="search-box">
+          <input type="text" id="toolSearch" placeholder="Filter tools (e.g. json, regex, cron, jwt, image)..." autocomplete="off" />
+          <span class="kbd-hint">/</span>
+        </div>
+        <div class="filter-tabs" id="filterTabs">
+          <button type="button" class="filter-tab active" data-cat="all">All (12)</button>
+          <button type="button" class="filter-tab" data-cat="dev">Dev &amp; Data</button>
+          <button type="button" class="filter-tab" data-cat="media">Media &amp; CSS</button>
+          <button type="button" class="filter-tab" data-cat="security">Security</button>
+          <button type="button" class="filter-tab" data-cat="text">Text &amp; Docs</button>
+        </div>
+      </div>
     </section>
 
-    <section class="grid">
-      <a class="card" href="tools/json-csv.html">
-        <div>
-          <h3>JSON Formatter & JSON ↔ CSV</h3>
-          <p>Validate, beautify, minify JSON, and convert between JSON arrays and CSV spreadsheets in one click.</p>
+    <section class="grid" id="toolsGrid">
+      <a class="card" href="tools/json-csv.html" data-cat="dev" data-kw="json csv formatter validator minify spreadsheet">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg></span>
+          <span class="card-cat">Dev &amp; Data</span>
         </div>
-        <span class="card-tag">Data & Dev →</span>
+        <h3>JSON Formatter &amp; JSON ↔ CSV</h3>
+        <p>Validate, beautify, or minify JSON and convert arrays to CSV spreadsheets in one click.</p>
       </a>
 
-      <a class="card" href="tools/image-optimizer.html">
-        <div>
-          <h3>Image Compressor & Converter</h3>
-          <p>Compress and convert PNG, JPG, and WebP images locally using HTML5 Canvas with live size savings.</p>
+      <a class="card" href="tools/regex-tester.html" data-cat="dev" data-kw="regex regular expression tester match groups">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.84 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span class="card-cat">Dev &amp; Data</span>
         </div>
-        <span class="card-tag">Media & Web →</span>
+        <h3>Regex Tester &amp; Match Highlighter</h3>
+        <p>Test JavaScript regular expressions with live match highlights, flags, and presets.</p>
       </a>
 
-      <a class="card" href="tools/qr-generator.html">
-        <div>
-          <h3>QR Code & WiFi QR Generator</h3>
-          <p>Generate crisp QR codes for URLs, text, or WiFi credentials and download as PNG immediately.</p>
+      <a class="card" href="tools/cron-parser.html" data-cat="dev" data-kw="cron schedule parser expression next run">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <span class="card-cat">Dev &amp; Data</span>
         </div>
-        <span class="card-tag">Marketing & Utility →</span>
+        <h3>Cron Expression Parser</h3>
+        <p>Translate 5-field cron schedules into plain English and preview upcoming run times.</p>
       </a>
 
-      <a class="card" href="tools/markdown-html.html">
-        <div>
-          <h3>Markdown ↔ HTML Live Studio</h3>
-          <p>Write Markdown with real-time HTML preview, word stats, and instant clean HTML export.</p>
+      <a class="card" href="tools/image-optimizer.html" data-cat="media" data-kw="image compress resize webp png jpg converter">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+          <span class="card-cat">Media &amp; CSS</span>
         </div>
-        <span class="card-tag">Writing & Docs →</span>
+        <h3>Image Compressor &amp; Converter</h3>
+        <p>Drag &amp; drop PNG, JPG, or WebP files to resize, compress, and convert locally via Canvas.</p>
       </a>
 
-      <a class="card" href="tools/security-gen.html">
-        <div>
-          <h3>Password, UUID & SHA-256</h3>
-          <p>Generate cryptographically secure passwords, v4 UUIDs, and SHA-256 hashes using Web Crypto API.</p>
+      <a class="card" href="tools/jwt-decoder.html" data-cat="security" data-kw="jwt json web token decode auth header payload">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <span class="card-cat">Security</span>
         </div>
-        <span class="card-tag">Security →</span>
+        <h3>JWT Decoder &amp; Expiry Inspector</h3>
+        <p>Inspect JWT header, payload claims, and token expiration without sending tokens online.</p>
       </a>
 
-      <a class="card" href="tools/text-diff.html">
-        <div>
-          <h3>Text Diff & Word Counter</h3>
-          <p>Compare two text blocks line-by-line and check words, characters, and estimated reading time.</p>
+      <a class="card" href="tools/base64-url.html" data-cat="dev" data-kw="base64 url encode decode utf8">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></span>
+          <span class="card-cat">Dev &amp; Data</span>
         </div>
-        <span class="card-tag">Editing & QA →</span>
+        <h3>Base64 &amp; URL Encoder/Decoder</h3>
+        <p>Encode or decode UTF-8 text, Base64 payloads, and URL query strings cleanly.</p>
       </a>
 
-      <a class="card" href="tools/base64-url.html">
-        <div>
-          <h3>Base64 & URL Encoder/Decoder</h3>
-          <p>Encode and decode Base64 strings and URLs with UTF-8 support directly in your browser.</p>
+      <a class="card" href="tools/timestamp-converter.html" data-cat="dev" data-kw="unix epoch timestamp date utc iso">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="card-cat">Dev &amp; Data</span>
         </div>
-        <span class="card-tag">Encoding →</span>
+        <h3>Unix Timestamp Converter</h3>
+        <p>Convert epoch timestamps (seconds or ms) to UTC, ISO-8601, and local date strings.</p>
       </a>
 
-      <a class="card" href="tools/jwt-decoder.html">
-        <div>
-          <h3>JWT Decoder & Inspector</h3>
-          <p>Inspect JWT header, payload, and expiration dates locally without exposing tokens online.</p>
+      <a class="card" href="tools/qr-generator.html" data-cat="media" data-kw="qr code wifi generator png">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg></span>
+          <span class="card-cat">Media &amp; CSS</span>
         </div>
-        <span class="card-tag">Auth & API →</span>
+        <h3>QR Code &amp; WiFi QR Generator</h3>
+        <p>Generate crisp QR codes for URLs, plain text, or WiFi credentials and download PNG.</p>
       </a>
 
-      <a class="card" href="tools/timestamp-converter.html">
-        <div>
-          <h3>Unix Timestamp Converter</h3>
-          <p>Convert epoch timestamps (seconds or ms) to UTC/ISO-8601 and local dates instantaneously.</p>
+      <a class="card" href="tools/markdown-html.html" data-cat="text" data-kw="markdown html preview editor">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+          <span class="card-cat">Text &amp; Docs</span>
         </div>
-        <span class="card-tag">Time & Logs →</span>
+        <h3>Markdown ↔ HTML Studio</h3>
+        <p>Write Markdown with live HTML preview, word stats, and one-click HTML export.</p>
       </a>
 
-      <a class="card" href="tools/color-converter.html">
-        <div>
-          <h3>HEX ↔ RGB ↔ HSL Color Converter</h3>
-          <p>Pick colors and convert CSS values between HEX, RGB, and HSL with one-click copy.</p>
+      <a class="card" href="tools/security-gen.html" data-cat="security" data-kw="password uuid sha256 hash crypto">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <span class="card-cat">Security</span>
         </div>
-        <span class="card-tag">Design & CSS →</span>
+        <h3>Password, UUID &amp; SHA-256</h3>
+        <p>Generate cryptographic passwords, v4 UUIDs, and SHA-256 hashes using Web Crypto.</p>
+      </a>
+
+      <a class="card" href="tools/text-diff.html" data-cat="text" data-kw="diff compare text word counter">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+          <span class="card-cat">Text &amp; Docs</span>
+        </div>
+        <h3>Text Diff &amp; Word Counter</h3>
+        <p>Compare two text blocks line-by-line and inspect word and character counts.</p>
+      </a>
+
+      <a class="card" href="tools/color-converter.html" data-cat="media" data-kw="color hex rgb hsl picker css">
+        <div class="card-head">
+          <span class="card-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
+          <span class="card-cat">Media &amp; CSS</span>
+        </div>
+        <h3>HEX ↔ RGB ↔ HSL Converter</h3>
+        <p>Pick any color and copy clean CSS HEX, RGB, and HSL values in one click.</p>
       </a>
     </section>
-
-    <div class="ad-slot" id="ad-slot-home">
-      Sponsor / AdSense Slot (728×90 or Responsive) — Ready for Google AdSense / EthicalAds
-    </div>
 
     <section class="pro-banner">
       <div>
-        <h3 style="margin:0 0 4px;">Want the Offline Desktop Pack & Developer Templates?</h3>
-        <p style="margin:0;color:var(--muted);font-size:0.94rem;">Download the standalone offline bundle + full white-label source code for all 10 tools.</p>
+        <h3>Need QuickTools completely offline on your machine?</h3>
+        <p>Grab the standalone HTML/JS Offline Pack (all 12 tools + full source) for air-gapped or local use.</p>
       </div>
-      <a class="btn" href="pro-bundle.html">Get Pro Bundle ($9)</a>
-    </section>
-
-    <section class="faq">
-      <h2>Frequently Asked Questions</h2>
-      <details>
-        <summary>Are my files or data uploaded to any server?</summary>
-        <p>No. Every tool on QuickTools Hub runs 100% locally inside your browser using JavaScript, Canvas, and Web Crypto APIs.</p>
-      </details>
-      <details>
-        <summary>Is QuickTools Hub free to use?</summary>
-        <p>Yes, all online tools are completely free with no usage limits or sign-up required.</p>
-      </details>
+      <a class="btn" href="pro-bundle.html">Get Offline Pack ($9)</a>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 QuickTools Hub — Built for speed & privacy.</span>
-      <span><a href="sitemap.xml">Sitemap</a> · <a href="privacy.html">Privacy Policy</a></span>
+      <span>QuickTools — Browser-native utilities.</span>
+      <span><a href="pro-bundle.html">Offline Pack</a> · <a href="privacy.html">Privacy</a> · <a href="sitemap.xml">Sitemap</a></span>
     </div>
   </footer>
 
   <script src="shared.js"></script>
+  <script>
+    const searchEl = document.getElementById('toolSearch');
+    const cards = Array.from(document.querySelectorAll('#toolsGrid .card'));
+    const tabs = Array.from(document.querySelectorAll('#filterTabs .filter-tab'));
+    let activeCat = 'all';
+
+    function applyFilter() {
+      const q = searchEl.value.trim().toLowerCase();
+      cards.forEach(c => {
+        const catOk = activeCat === 'all' || c.dataset.cat === activeCat;
+        const textOk = !q || (c.textContent + ' ' + c.dataset.kw).toLowerCase().includes(q);
+        c.style.display = (catOk && textOk) ? 'flex' : 'none';
+      });
+    }
+
+    searchEl.addEventListener('input', applyFilter);
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      activeCat = t.dataset.cat;
+      applyFilter();
+    }));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchEl) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+    });
+  </script>
 </body>
 </html>

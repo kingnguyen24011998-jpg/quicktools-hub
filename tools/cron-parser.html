@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cron Expression Parser &amp; Next Run Preview — QuickTools</title>
+  <meta name="description" content="Parse 5-field cron expressions into human-readable schedules and preview the next 5 execution times." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>Cron Expression Parser</h1>
+      <p>Understand 5-field cron schedules (`minute hour day month weekday`) and preview upcoming run times.</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" class="secondary" onclick="setCron('*/5 * * * *')">Every 5 min</button>
+        <button type="button" class="secondary" onclick="setCron('0 * * * *')">Hourly</button>
+        <button type="button" class="secondary" onclick="setCron('0 9 * * 1-5')">Weekdays 9:00</button>
+        <button type="button" class="secondary" onclick="setCron('0 0 1 * *')">Monthly (1st)</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('cronIn').value)">Copy</button>
+      </div>
+
+      <label for="cronIn">Cron Expression (5 fields)</label>
+      <input type="text" id="cronIn" value="*/15 * * * *" oninput="parseCron()" />
+
+      <div id="human" class="status-msg status-ok" style="font-size:1rem;font-weight:600;margin-top:14px;"></div>
+      <div style="margin-top:16px;">
+        <label>Next 5 Scheduled Runs (Local Time)</label>
+        <pre id="runs" style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:0.86rem;margin:0;"></pre>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    function setCron(v) { document.getElementById('cronIn').value = v; parseCron(); }
+
+    function matchField(field, val, min, max) {
+      return field.split(',').some(part => {
+        if (part === '*') return true;
+        if (part.startsWith('*/')) {
+          const step = Number(part.slice(2));
+          return step > 0 && (val - min) % step === 0;
+        }
+        if (part.includes('-')) {
+          const [a, b] = part.split('-').map(Number);
+          return val >= a && val <= b;
+        }
+        return Number(part) === val;
+      });
+    }
+
+    function describe(parts) {
+      const [m, h, dom, mon, dow] = parts;
+      if (parts.join(' ') === '* * * * *') return 'Every minute';
+      if (m.startsWith('*/') && h === '*' && dom === '*' && mon === '*' && dow === '*') return `Every ${m.slice(2)} minutes`;
+      if (m === '0' && h === '*' && dom === '*' && mon === '*' && dow === '*') return 'At the start of every hour';
+      return `Minute (${m}), Hour (${h}), Day (${dom}), Month (${mon}), Weekday (${dow})`;
+    }
+
+    function parseCron() {
+      const raw = document.getElementById('cronIn').value.trim();
+      const parts = raw.split(/\s+/);
+      const human = document.getElementById('human');
+      const runs = document.getElementById('runs');
+      if (parts.length !== 5) {
+        human.className = 'status-msg status-err';
+        human.textContent = 'Expected exactly 5 space-separated fields (minute hour day month weekday).';
+        runs.textContent = '';
+        return;
+      }
+      human.className = 'status-msg status-ok';
+      human.textContent = describe(parts);
+
+      const out = [];
+      const cur = new Date();
+      cur.setSeconds(0, 0);
+      cur.setMinutes(cur.getMinutes() + 1);
+      for (let i = 0; i < 60 * 24 * 60 && out.length < 5; i++) {
+        if (
+          matchField(parts[0], cur.getMinutes(), 0, 59) &&
+          matchField(parts[1], cur.getHours(), 0, 23) &&
+          matchField(parts[2], cur.getDate(), 1, 31) &&
+          matchField(parts[3], cur.getMonth() + 1, 1, 12) &&
+          matchField(parts[4], cur.getDay(), 0, 6)
+        ) {
+          out.push(cur.toLocaleString());
+        }
+        cur.setMinutes(cur.getMinutes() + 1);
+      }
+      runs.textContent = out.length ? out.join('\n') : 'No matching runs found in the next 60 days.';
+    }
+    parseCron();
+  </script>
+</body>
+</html>

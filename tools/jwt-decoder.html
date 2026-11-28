@@ -3,30 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JWT Decoder & Inspector Online — QuickTools Hub</title>
+  <title>JWT Decoder &amp; Expiry Inspector — QuickTools</title>
   <meta name="description" content="Decode JSON Web Tokens (JWT) header and payload locally in your browser without sending tokens to any server." />
   <link rel="stylesheet" href="../styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html"><span class="brand-badge">QT</span><span>QuickTools Hub</span></a>
-      <nav class="nav-links">
-        <a href="json-csv.html">JSON/CSV</a>
-        <a href="base64-url.html">Base64/URL</a>
-        <a class="active" href="jwt-decoder.html">JWT</a>
-        <a href="timestamp-converter.html">Timestamp</a>
-        <a href="color-converter.html">Color</a>
-        <a href="security-gen.html">Security</a>
-        <button class="secondary" type="button" onclick="qtToggleTheme()">Theme</button>
-      </nav>
-    </div>
-  </header>
+  <header class="site-header"></header>
   <main class="container">
-    <h1>JWT Decoder & Inspector</h1>
-    <p style="color:var(--muted)">Inspect JWT header, payload, and expiration timestamp 100% locally — your tokens stay on your device.</p>
+    <div class="page-head">
+      <h1>JWT Decoder &amp; Expiry Inspector</h1>
+      <p>Inspect JWT header, payload claims, and token expiration 100% locally in your browser.</p>
+    </div>
+
     <div class="panel">
-      <label for="jwt">Paste JWT Token</label>
+      <div class="toolbar">
+        <button type="button" class="secondary" onclick="loadSampleJwt()">Load Sample JWT</button>
+        <button type="button" class="secondary" onclick="document.getElementById('jwt').value='';decodeJwt();">Clear</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('pay').value)">Copy Payload</button>
+      </div>
+      <label for="jwt">JWT Token</label>
       <textarea id="jwt" style="min-height:110px;" oninput="decodeJwt()" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
       <div id="st" class="status-msg"></div>
       <div class="tool-grid" style="margin-top:12px;">
@@ -34,14 +29,17 @@
         <div><label>Payload</label><textarea id="pay" readonly></textarea></div>
       </div>
     </div>
-    <div class="ad-slot">AdSense / Sponsor Slot — JWT & Auth Tools</div>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><span>© 2026 QuickTools Hub</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
   <script src="../shared.js"></script>
   <script>
     function b64UrlDecode(str) {
       const pad = str.replace(/-/g, '+').replace(/_/g, '/');
       return decodeURIComponent(escape(atob(pad + '='.repeat((4 - pad.length % 4) % 4))));
+    }
+    function loadSampleJwt() {
+      document.getElementById('jwt').value = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfOTQyMSIsIm5hbWUiOiJBbGljZSBDaGVuIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE5MDAwMDAwMDB9.demo-signature';
+      decodeJwt();
     }
     function decodeJwt() {
       const raw = document.getElementById('jwt').value.trim();
@@ -54,8 +52,15 @@
         const p = JSON.parse(b64UrlDecode(parts[1]));
         document.getElementById('hdr').value = JSON.stringify(h, null, 2);
         document.getElementById('pay').value = JSON.stringify(p, null, 2);
-        st.className = 'status-msg status-ok';
-        st.textContent = p.exp ? ('Expires: ' + new Date(p.exp * 1000).toISOString()) : 'Decoded successfully.';
+        if (p.exp) {
+          const expMs = p.exp * 1000;
+          const expired = expMs < Date.now();
+          st.className = 'status-msg ' + (expired ? 'status-warn' : 'status-ok');
+          st.textContent = (expired ? 'Expired: ' : 'Valid until: ') + new Date(expMs).toISOString();
+        } else {
+          st.className = 'status-msg status-ok';
+          st.textContent = 'Decoded successfully (no exp claim).';
+        }
       } catch (e) {
         st.className = 'status-msg status-err'; st.textContent = 'Decode error: ' + e.message;
       }
