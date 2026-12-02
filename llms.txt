@@ -1,0 +1,31 @@
+# QuickTools
+
+> Browser-native AI engineering & developer utility suite — 18 client-side tools with zero server uploads, zero accounts, and full offline support.
+
+## AI & LLM Engineering Tools
+
+- [AGENTS.md & CLAUDE.md Generator](https://quicktools-hub-ec8.pages.dev/tools/agents-md-generator.html): Interactive repository rules generator for Claude Code, Cursor, Antigravity, and GitHub Copilot.
+- [MCP Server Config Builder (`mcp.json`)](https://quicktools-hub-ec8.pages.dev/tools/mcp-config-builder.html): Visual Model Context Protocol `mcpServers` JSON config builder for Filesystem, GitHub, PostgreSQL, Playwright, SQLite, and Brave Search.
+- [llms.txt Generator](https://quicktools-hub-ec8.pages.dev/tools/llms-txt-generator.html): Generate standard `/llms.txt` documentation maps for AI search engines and agents.
+- [LLM Token & API Cost Calculator](https://quicktools-hub-ec8.pages.dev/tools/llm-cost-calculator.html): Estimate per-1K call and 30-day API costs across OpenAI, Anthropic, Google Gemini, DeepSeek, and Groq.
+
+## Core Developer & Data Utilities
+
+- [JSON Formatter & JSON to CSV Studio](https://quicktools-hub-ec8.pages.dev/tools/json-csv.html): Validate, minify, beautify JSON, and convert between JSON arrays and CSV spreadsheets.
+- [Regex Tester & Live Highlighter](https://quicktools-hub-ec8.pages.dev/tools/regex-tester.html): Real-time JavaScript regular expression evaluator with presets.
+- [SQL Query Formatter](https://quicktools-hub-ec8.pages.dev/tools/sql-formatter.html): Format, indent, or minify SQL statements locally.
+- [Cron Expression Parser](https://quicktools-hub-ec8.pages.dev/tools/cron-parser.html): Convert 5-field cron schedules into plain English and preview next 5 run times.
+- [JWT Token Inspector](https://quicktools-hub-ec8.pages.dev/tools/jwt-decoder.html): Decode JWT headers, payloads, and `exp` timestamps locally without sending tokens online.
+- [URL Parser & UTM Builder](https://quicktools-hub-ec8.pages.dev/tools/utm-builder.html): Inspect URL query parameters and generate `utm_*` campaign links.
+- [Image Compressor & WebP Converter](https://quicktools-hub-ec8.pages.dev/tools/image-optimizer.html): Drag-and-drop PNG/JPEG/WebP compression and resizing via HTML5 Canvas.
+- [Base64 & URL Codec](https://quicktools-hub-ec8.pages.dev/tools/base64-url.html): UTF-8 safe Base64 and URI component encoder/decoder.
+- [Unix Timestamp Converter](https://quicktools-hub-ec8.pages.dev/tools/timestamp-converter.html): Epoch seconds/milliseconds to ISO-8601 and UTC converter.
+- [Password, UUID v4 & SHA-256 Generator](https://quicktools-hub-ec8.pages.dev/tools/security-gen.html): Web Crypto API random password, UUID, and SHA-256 digest generator.
+- [QR & WiFi QR Generator](https://quicktools-hub-ec8.pages.dev/tools/qr-generator.html): Generate URL, text, and WPA WiFi QR codes as PNG.
+- [Markdown to HTML Studio](https://quicktools-hub-ec8.pages.dev/tools/markdown-html.html): Live Markdown preview and semantic HTML exporter.
+- [Text Diff & Word Counter](https://quicktools-hub-ec8.pages.dev/tools/text-diff.html): Line-by-line text comparison and word statistics.
+- [HEX, RGB & HSL Color Converter](https://quicktools-hub-ec8.pages.dev/tools/color-converter.html): CSS color picker and token converter.
+
+## Pro Kit & Offline Edition
+
+- [QuickTools AI & Dev Engineering Kit](https://quicktools-hub-ec8.pages.dev/pro-bundle.html): Downloadable bundle containing 6 production AI engineering playbooks (`AGENTS.md` pack, OWASP security audit prompts, PR review rubric, legacy migration guide, MCP starter configs, SQL optimization playbook) + all 18 standalone offline utilities.

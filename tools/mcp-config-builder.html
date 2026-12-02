@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Config Builder &amp; Validator (`mcp.json`) — QuickTools</title>
+  <meta name="description" content="Build and validate Model Context Protocol (mcp.json) server configurations for Claude Desktop, Cursor, VS Code, and Antigravity." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/tools/mcp-config-builder.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>MCP Server Config Builder (`mcp.json`)</h1>
+      <p>Select popular Model Context Protocol servers to assemble a clean, valid `mcpServers` JSON configuration for Cursor, Claude Desktop, VS Code, or Antigravity.</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="qtCopy(document.getElementById('mcpOut').value)">Copy mcp.json</button>
+        <button type="button" class="secondary" onclick="dlMcp()">Download mcp.json</button>
+      </div>
+
+      <div class="tool-grid">
+        <div>
+          <label>Toggle MCP Servers to Include</label>
+          <div id="srvList" style="display:grid;gap:8px;margin-top:6px;"></div>
+        </div>
+        <div>
+          <label for="mcpOut">Generated `mcp.json`</label>
+          <textarea id="mcpOut" style="min-height:340px;" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Need ready-made MCP + Agent Playbooks for your whole repo?</h3>
+        <p>Get pre-configured MCP starter packs, `AGENTS.md` templates, and security audit prompts in the Engineering Kit.</p>
+      </div>
+      <a class="btn" href="../pro-bundle.html">Get the Engineering Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    const SERVERS = [
+      { id: 'filesystem', name: 'Filesystem (@modelcontextprotocol/server-filesystem)', checked: true, cfg: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', '/path/to/workspace'] } },
+      { id: 'github', name: 'GitHub (@modelcontextprotocol/server-github)', checked: true, cfg: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'], env: { GITHUB_PERSONAL_ACCESS_TOKEN: 'ghp_your_token_here' } } },
+      { id: 'postgres', name: 'PostgreSQL (@modelcontextprotocol/server-postgres)', checked: false, cfg: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-postgres', 'postgresql://user:pass@localhost:5432/mydb'] } },
+      { id: 'playwright', name: 'Playwright Browser (@playwright/mcp)', checked: false, cfg: { command: 'npx', args: ['-y', '@playwright/mcp@latest'] } },
+      { id: 'brave-search', name: 'Brave Search (@modelcontextprotocol/server-brave-search)', checked: false, cfg: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-brave-search'], env: { BRAVE_API_KEY: 'BSA_your_api_key' } } },
+      { id: 'sqlite', name: 'SQLite (mcp-server-sqlite)', checked: false, cfg: { command: 'uvx', args: ['mcp-server-sqlite', '--db-path', './local.db'] } }
+    ];
+
+    const listEl = document.getElementById('srvList');
+    SERVERS.forEach((s, idx) => {
+      const wrap = document.createElement('label');
+      wrap.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-weight:500;cursor:pointer;margin:0;';
+      wrap.innerHTML = `<input type="checkbox" data-idx="${idx}" ${s.checked ? 'checked' : ''} onchange="renderMcp()" /> <span>${s.name}</span>`;
+      listEl.appendChild(wrap);
+    });
+
+    function renderMcp() {
+      const mcpServers = {};
+      document.querySelectorAll('#srvList input[type="checkbox"]:checked').forEach(cb => {
+        const s = SERVERS[Number(cb.dataset.idx)];
+        mcpServers[s.id] = s.cfg;
+      });
+      document.getElementById('mcpOut').value = JSON.stringify({ mcpServers }, null, 2);
+    }
+
+    function dlMcp() {
+      const blob = new Blob([document.getElementById('mcpOut').value], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mcp.json';
+      a.click();
+    }
+    renderMcp();
+  </script>
+</body>
+</html>

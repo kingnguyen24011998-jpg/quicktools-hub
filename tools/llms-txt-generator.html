@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>llms.txt Generator Online — AI Documentation Map Builder</title>
+  <meta name="description" content="Generate clean, spec-compliant llms.txt markdown files so ChatGPT, Claude, Perplexity, and AI coding agents understand your website or docs." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/tools/llms-txt-generator.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>`llms.txt` Generator</h1>
+      <p>Create a standard `/llms.txt` index file so AI search engines and coding assistants index your product docs without HTML noise.</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="qtCopy(document.getElementById('llmsOut').value)">Copy llms.txt</button>
+        <button type="button" class="secondary" onclick="dlLlms()">Download llms.txt</button>
+      </div>
+
+      <div class="tool-grid">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label for="siteTitle">Product / Site Name</label>
+            <input type="text" id="siteTitle" value="Acme Cloud API" oninput="renderLlms()" />
+          </div>
+          <div>
+            <label for="siteSummary">One-Sentence Summary (`>` blockquote)</label>
+            <input type="text" id="siteSummary" value="Developer-first webhook delivery and event replay infrastructure." oninput="renderLlms()" />
+          </div>
+          <div>
+            <label for="coreDocs">Core Documentation Links (`Title | URL | Note` per line)</label>
+            <textarea id="coreDocs" style="min-height:150px;" oninput="renderLlms()">Quickstart | https://docs.example.com/quickstart.md | 5-minute setup guide
+REST API Reference | https://docs.example.com/api.md | Endpoints, auth, and error codes
+Webhook Signatures | https://docs.example.com/security.md | HMAC-SHA256 verification</textarea>
+          </div>
+          <div>
+            <label for="optDocs">Optional / Secondary Links (`Title | URL | Note` per line)</label>
+            <textarea id="optDocs" style="min-height:90px;" oninput="renderLlms()">Pricing &amp; Quotas | https://example.com/pricing | Free and Pro tier rate limits
+Changelog | https://docs.example.com/changelog.md | Latest SDK releases</textarea>
+          </div>
+        </div>
+        <div>
+          <label for="llmsOut">Generated `llms.txt`</label>
+          <textarea id="llmsOut" style="min-height:390px;" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Building an AI-ready codebase?</h3>
+        <p>Grab the complete AI &amp; Dev Engineering Kit (`AGENTS.md` pack, MCP starter configs, OWASP audit prompts + all 18 offline tools).</p>
+      </div>
+      <a class="btn" href="../pro-bundle.html">View Engineering Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    function parseLines(raw) {
+      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        const [title, url, note] = l.split('|').map(x => (x || '').trim());
+        return `- [${title || 'Doc'}](${url || 'https://example.com'})${note ? ': ' + note : ''}`;
+      }).join('\n');
+    }
+    function renderLlms() {
+      const t = document.getElementById('siteTitle').value.trim() || 'Project';
+      const s = document.getElementById('siteSummary').value.trim();
+      const core = parseLines(document.getElementById('coreDocs').value);
+      const opt = parseLines(document.getElementById('optDocs').value);
+      let out = `# ${t}\n\n`;
+      if (s) out += `> ${s}\n\n`;
+      if (core) out += `## Docs\n\n${core}\n\n`;
+      if (opt) out += `## Optional\n\n${opt}\n`;
+      document.getElementById('llmsOut').value = out;
+    }
+    function dlLlms() {
+      const blob = new Blob([document.getElementById('llmsOut').value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'llms.txt';
+      a.click();
+    }
+    renderLlms();
+  </script>
+</body>
+</html>

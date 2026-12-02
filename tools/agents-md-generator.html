@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGENTS.md &amp; CLAUDE.md Generator Online — Free AI Repo Rules Builder</title>
+  <meta name="description" content="Generate concise, production-ready AGENTS.md, CLAUDE.md, and GEMINI.md instruction files for Cursor, Claude Code, Antigravity, and GitHub Copilot." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/tools/agents-md-generator.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>AGENTS.md / CLAUDE.md Generator</h1>
+      <p>Generate structured repository guardrails, build/test commands, and code style rules for AI coding agents (Claude Code, Cursor, Antigravity, Copilot).</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" class="secondary" onclick="loadStack('nextjs')">Preset: Next.js + TS</button>
+        <button type="button" class="secondary" onclick="loadStack('fastapi')">Preset: Python FastAPI</button>
+        <button type="button" class="secondary" onclick="loadStack('go')">Preset: Go Service</button>
+        <button type="button" onclick="qtCopy(document.getElementById('outMd').value)">Copy AGENTS.md</button>
+        <button type="button" class="secondary" onclick="dlMd()">Download AGENTS.md</button>
+      </div>
+
+      <div class="tool-grid">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label for="projName">Project Name &amp; One-Line Purpose</label>
+            <input type="text" id="projName" value="Acme SaaS — Multi-tenant billing API &amp; dashboard" oninput="renderMd()" />
+          </div>
+          <div>
+            <label for="stack">Tech Stack</label>
+            <input type="text" id="stack" value="Next.js 15 (App Router), TypeScript strict, Tailwind CSS, Prisma, Vitest" oninput="renderMd()" />
+          </div>
+          <div>
+            <label for="cmds">Build, Lint &amp; Test Commands</label>
+            <textarea id="cmds" style="min-height:110px;" oninput="renderMd()">pnpm dev          # Start local dev server
+pnpm typecheck    # Run tsc --noEmit
+pnpm test         # Run Vitest unit suite
+pnpm lint         # Run ESLint</textarea>
+          </div>
+          <div>
+            <label>Guardrails &amp; Conventions</label>
+            <div style="display:grid;gap:6px;font-size:0.88rem;color:var(--text);">
+              <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:400;margin:0;"><input type="checkbox" class="rule-cb" value="Never use `any` in TypeScript; define explicit interfaces or Zod schemas." checked onchange="renderMd()" /> Strict typing (no `any`)</label>
+              <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:400;margin:0;"><input type="checkbox" class="rule-cb" value="Run tests and typecheck after every code edit before finishing." checked onchange="renderMd()" /> Mandatory test + typecheck verification</label>
+              <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:400;margin:0;"><input type="checkbox" class="rule-cb" value="Prefer small, surgical diffs; do not reformat unrelated files or add unrequested dependencies." checked onchange="renderMd()" /> Minimal surgical diffs &amp; zero extra deps</label>
+              <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:400;margin:0;"><input type="checkbox" class="rule-cb" value="Never hardcode API keys, tokens, or credentials; read from environment variables." checked onchange="renderMd()" /> Strict secret &amp; env-var hygiene</label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="outMd">Generated `AGENTS.md`</label>
+          <textarea id="outMd" style="min-height:410px;" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Want 4 battle-tested enterprise `AGENTS.md` + OWASP Security Audit &amp; PR Review workflows?</h3>
+        <p>Included inside the QuickTools AI &amp; Dev Engineering Kit alongside all 18 offline utilities.</p>
+      </div>
+      <a class="btn" href="../pro-bundle.html">Explore the Engineering Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    const PRESETS = {
+      nextjs: {
+        proj: 'Acme Web — Next.js App Router SaaS',
+        stack: 'Next.js 15, TypeScript (strict), Tailwind CSS, Prisma, PostgreSQL, Vitest',
+        cmds: 'pnpm dev          # Start dev server\npnpm typecheck    # TypeScript check\npnpm test         # Vitest unit tests\npnpm build        # Production build'
+      },
+      fastapi: {
+        proj: 'Core API — Async Python FastAPI Service',
+        stack: 'Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0 async, Alembic, Pytest, Ruff',
+        cmds: 'uv run uvicorn app.main:app --reload\nuv run ruff check .\nuv run mypy app\nuv run pytest -q'
+      },
+      go: {
+        proj: 'Order Engine — High-throughput Go Microservice',
+        stack: 'Go 1.23, chi router, sqlc, PostgreSQL, slog, standard testing',
+        cmds: 'go build ./...\ngo vet ./...\ngo test -race ./...'
+      }
+    };
+
+    function loadStack(k) {
+      const p = PRESETS[k];
+      if (!p) return;
+      document.getElementById('projName').value = p.proj;
+      document.getElementById('stack').value = p.stack;
+      document.getElementById('cmds').value = p.cmds;
+      renderMd();
+    }
+
+    function renderMd() {
+      const proj = document.getElementById('projName').value.trim();
+      const stack = document.getElementById('stack').value.trim();
+      const cmds = document.getElementById('cmds').value.trim();
+      const rules = Array.from(document.querySelectorAll('.rule-cb:checked')).map(c => `- ${c.value}`).join('\n');
+      document.getElementById('outMd').value = `# AGENTS.md
+
+## Project Overview
+${proj}
+
+## Tech Stack
+- ${stack}
+
+## Commands
+\`\`\`bash
+${cmds}
+\`\`\`
+
+## Coding & Architecture Rules
+${rules}
+- Keep functions modular and colocate unit tests next to changed modules.
+- When fixing bugs, reproduce or add a regression test first whenever practical.
+`;
+    }
+
+    function dlMd() {
+      const blob = new Blob([document.getElementById('outMd').value], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AGENTS.md';
+      a.click();
+    }
+    renderMd();
+  </script>
+</body>
+</html>

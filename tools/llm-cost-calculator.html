@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free LLM API Token &amp; Monthly Cost Calculator — QuickTools</title>
+  <meta name="description" content="Estimate per-request and monthly LLM API costs across OpenAI, Anthropic Claude, Google Gemini, DeepSeek, and Groq models." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/tools/llm-cost-calculator.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>LLM Token &amp; API Cost Calculator</h1>
+      <p>Compare per-call and monthly API spend across leading frontier and open-weight LLM providers.</p>
+    </div>
+
+    <div class="panel">
+      <div class="grid" style="margin-bottom:18px;">
+        <div>
+          <label for="inTok">Avg Input Tokens / Call</label>
+          <input type="number" id="inTok" value="2500" min="1" oninput="calcCost()" />
+        </div>
+        <div>
+          <label for="outTok">Avg Output Tokens / Call</label>
+          <input type="number" id="outTok" value="600" min="1" oninput="calcCost()" />
+        </div>
+        <div>
+          <label for="callsDay">API Calls / Day</label>
+          <input type="number" id="callsDay" value="1000" min="1" oninput="calcCost()" />
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="compare-table" id="costTable">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Input / 1M</th>
+              <th>Output / 1M</th>
+              <th>Cost / 1K Calls</th>
+              <th class="pro-col">Est. Monthly (30d)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Want optimized prompts &amp; repo rules that cut wasted agent tokens by 40%+?</h3>
+        <p>Get our battle-tested `AGENTS.md` templates, PR review rubric, and SQL/Security workflows in the Engineering Kit.</p>
+      </div>
+      <a class="btn" href="../pro-bundle.html">Get the Engineering Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    const MODELS = [
+      { name: 'Gemini 2.5 / 3 Flash-Lite', provider: 'Google', inM: 0.10, outM: 0.40 },
+      { name: 'DeepSeek V3', provider: 'DeepSeek', inM: 0.14, outM: 0.28 },
+      { name: 'GPT-4o mini', provider: 'OpenAI', inM: 0.15, outM: 0.60 },
+      { name: 'Gemini Flash', provider: 'Google', inM: 0.30, outM: 1.20 },
+      { name: 'Llama 3.3 70B', provider: 'Groq', inM: 0.59, outM: 0.79 },
+      { name: 'Claude 3.5 Haiku', provider: 'Anthropic', inM: 0.80, outM: 4.00 },
+      { name: 'GPT-4o', provider: 'OpenAI', inM: 2.50, outM: 10.00 },
+      { name: 'Claude Sonnet', provider: 'Anthropic', inM: 3.00, outM: 15.00 }
+    ];
+
+    function calcCost() {
+      const inT = Math.max(0, Number(document.getElementById('inTok').value) || 0);
+      const outT = Math.max(0, Number(document.getElementById('outTok').value) || 0);
+      const cDay = Math.max(0, Number(document.getElementById('callsDay').value) || 0);
+      const tbody = document.querySelector('#costTable tbody');
+      tbody.innerHTML = MODELS.map(m => {
+        const perCall = (inT / 1e6) * m.inM + (outT / 1e6) * m.outM;
+        const per1k = perCall * 1000;
+        const monthly = perCall * cDay * 30;
+        return `<tr>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.provider}</td>
+          <td>$${m.inM.toFixed(2)}</td>
+          <td>$${m.outM.toFixed(2)}</td>
+          <td>$${per1k.toFixed(3)}</td>
+          <td class="pro-col">$${monthly.toFixed(2)}/mo</td>
+        </tr>`;
+      }).join('');
+    }
+    calcCost();
+  </script>
+</body>
+</html>

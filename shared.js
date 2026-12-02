@@ -3,6 +3,10 @@
   document.documentElement.setAttribute('data-theme', saved);
 
   const TOOLS = [
+    { slug: 'tools/agents-md-generator.html', name: 'AGENTS.md / CLAUDE.md Builder', cat: 'AI Agent', kw: 'agents.md claude.md cursor rules copilot antigravity' },
+    { slug: 'tools/mcp-config-builder.html', name: 'MCP Config Builder (mcp.json)', cat: 'AI Agent', kw: 'mcp model context protocol server json cursor claude' },
+    { slug: 'tools/llms-txt-generator.html', name: 'llms.txt Sitemap Generator', cat: 'AI SEO', kw: 'llms.txt ai documentation crawl geo perplexity chatgpt' },
+    { slug: 'tools/llm-cost-calculator.html', name: 'LLM Token & Cost Calculator', cat: 'AI Cost', kw: 'llm token pricing calculator openai claude gemini deepseek groq' },
     { slug: 'tools/json-csv.html', name: 'JSON ↔ CSV Studio', cat: 'Data', kw: 'json csv format minify validate' },
     { slug: 'tools/regex-tester.html', name: 'Regex Tester & Highlighter', cat: 'Dev', kw: 'regex match groups pattern' },
     { slug: 'tools/sql-formatter.html', name: 'SQL Query Formatter', cat: 'Dev', kw: 'sql format beautify select join' },
@@ -55,7 +59,6 @@
     window._qtToastTimer = setTimeout(() => el.classList.remove('show'), 1800);
   };
 
-  // Unified Header + Command Palette
   const header = document.querySelector('header.site-header');
   if (header) {
     const currentPath = window.location.pathname;
@@ -71,7 +74,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           </span>
           <span>QuickTools</span>
-          <span class="brand-tag">v3.0</span>
+          <span class="brand-tag">AI + Dev</span>
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
           <button type="button" class="cmdk-trigger" id="qt-cmdk-btn" aria-label="Jump to any tool (Ctrl+K)">
@@ -79,14 +82,14 @@
             <span class="hide-mobile">Jump</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <a class="hide-mobile" href="${prefix}tools/json-csv.html">JSON/CSV</a>
-          <a class="hide-mobile" href="${prefix}tools/regex-tester.html">Regex</a>
-          <a class="hide-mobile" href="${prefix}tools/sql-formatter.html">SQL</a>
+          <a class="hide-mobile" href="${prefix}tools/agents-md-generator.html">AGENTS.md</a>
+          <a class="hide-mobile" href="${prefix}tools/mcp-config-builder.html">MCP</a>
+          <a class="hide-mobile" href="${prefix}tools/llm-cost-calculator.html">LLM Cost</a>
           <div class="nav-dropdown">
-            <button type="button" class="nav-dropdown-btn" id="qt-all-btn" aria-expanded="false">All 14 Tools ▾</button>
+            <button type="button" class="nav-dropdown-btn" id="qt-all-btn" aria-expanded="false">All 18 Tools ▾</button>
             <div class="nav-menu" id="qt-all-menu">${menuItems}</div>
           </div>
-          <a class="nav-pro" href="${prefix}pro-bundle.html">Offline Pack</a>
+          <a class="nav-pro" href="${prefix}pro-bundle.html">AI &amp; Dev Kit ($9)</a>
           <button class="theme-btn" type="button" onclick="qtToggleTheme()" aria-label="Toggle color theme">Theme</button>
         </nav>
       </div>
@@ -107,13 +110,12 @@
     }
   }
 
-  // Command Palette Modal
   const cmdk = document.createElement('div');
   cmdk.className = 'cmdk-backdrop';
   cmdk.id = 'qt-cmdk';
   cmdk.innerHTML = `
     <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Quick tool launcher">
-      <input type="text" class="cmdk-input" id="qt-cmdk-input" placeholder="Jump to any tool (JSON, SQL, Regex, UTM, JWT, Image)..." autocomplete="off" />
+      <input type="text" class="cmdk-input" id="qt-cmdk-input" placeholder="Jump to any of 18 tools (AGENTS.md, MCP, llms.txt, LLM cost, JSON, SQL)..." autocomplete="off" />
       <div class="cmdk-list" id="qt-cmdk-list"></div>
     </div>
   `;
