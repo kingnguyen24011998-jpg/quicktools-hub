@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Query Formatter &amp; Beautifier Online — QuickTools</title>
+  <meta name="description" content="Format, indent, uppercase keywords, or minify raw SQL queries locally in your browser with zero server uploads." />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>SQL Query Formatter</h1>
+      <p>Beautify compact SQL statements with clean clause breaks and uppercase keywords, or minify to a single line.</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <button type="button" onclick="formatSql()">Format SQL</button>
+        <button type="button" class="secondary" onclick="minifySql()">Minify</button>
+        <button type="button" class="secondary" onclick="loadSample()">Load Sample</button>
+        <button type="button" class="secondary" onclick="qtCopy(document.getElementById('sqlOut').value)">Copy Output</button>
+      </div>
+      <div class="tool-grid">
+        <div>
+          <label for="sqlIn">Raw SQL</label>
+          <textarea id="sqlIn" oninput="formatSql()">select u.id, u.email, count(o.id) as total_orders from users u left join orders o on o.user_id = u.id where u.active = 1 and o.created_at >= '2026-01-01' group by u.id, u.email having count(o.id) > 2 order by total_orders desc limit 25;</textarea>
+        </div>
+        <div>
+          <label for="sqlOut">Formatted SQL</label>
+          <textarea id="sqlOut" readonly></textarea>
+        </div>
+      </div>
+      <div id="st" class="status-msg"></div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools</span><span><a href="../index.html">All Tools</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+  <script>
+    const KEYWORDS = ['SELECT','FROM','LEFT JOIN','RIGHT JOIN','INNER JOIN','OUTER JOIN','JOIN','WHERE','AND','OR','GROUP BY','HAVING','ORDER BY','LIMIT','OFFSET','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','UNION ALL','UNION'];
+    function formatSql() {
+      let s = document.getElementById('sqlIn').value.trim().replace(/\s+/g, ' ');
+      if (!s) { document.getElementById('sqlOut').value = ''; return; }
+      const upperKw = ['select','from','where','group by','having','order by','limit','offset','left join','right join','inner join','join','union all','union','values','set','and','or','as','on','desc','asc','count','sum','avg','min','max','distinct'];
+      upperKw.sort((a,b) => b.length - a.length).forEach(kw => {
+        const re = new RegExp('\\b' + kw.replace(' ', '\\s+') + '\\b', 'gi');
+        s = s.replace(re, kw.toUpperCase());
+      });
+      ['SELECT','FROM','LEFT JOIN','RIGHT JOIN','INNER JOIN','JOIN','WHERE','GROUP BY','HAVING','ORDER BY','LIMIT','OFFSET','UNION ALL','UNION','SET','VALUES'].forEach(clause => {
+        const re = new RegExp('\\s+(' + clause + ')\\b', 'g');
+        s = s.replace(re, '\n$1');
+      });
+      s = s.replace(/\s+(AND|OR)\b/g, '\n  $1');
+      s = s.replace(/SELECT\s+/g, 'SELECT\n  ').replace(/,\s*/g, ',\n  ');
+      document.getElementById('sqlOut').value = s;
+      const st = document.getElementById('st');
+      st.className = 'status-msg status-ok';
+      st.textContent = `Formatted (${s.split('\n').length} lines).`;
+    }
+    function minifySql() {
+      const s = document.getElementById('sqlIn').value.trim().replace(/\s+/g, ' ');
+      document.getElementById('sqlOut').value = s;
+      const st = document.getElementById('st');
+      st.className = 'status-msg status-ok';
+      st.textContent = 'Minified to single line.';
+    }
+    function loadSample() {
+      document.getElementById('sqlIn').value = "select p.sku, p.title, sum(i.qty) as sold from products p inner join invoice_items i on i.product_id = p.id where p.archived = false group by p.sku, p.title order by sold desc limit 10;";
+      formatSql();
+    }
+    formatSql();
+  </script>
+</body>
+</html>
