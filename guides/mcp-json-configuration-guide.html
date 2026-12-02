@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server Configuration Guide (`mcp.json`) for Cursor, Claude &amp; VS Code — QuickTools</title>
+  <meta name="description" content="Step-by-step guide to wiring Model Context Protocol (mcp.json) servers for GitHub, PostgreSQL, Filesystem, and Playwright safely." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/guides/mcp-json-configuration-guide.html" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .article-body { line-height: 1.72; color: var(--text); max-width: 76ch; }
+    .article-body h2 { margin-top: 28px; margin-bottom: 10px; font-size: 1.28rem; }
+    .article-body h3 { margin-top: 20px; margin-bottom: 8px; font-size: 1.06rem; color: var(--accent); }
+    .article-body p, .article-body li { color: var(--muted); font-size: 0.97rem; }
+    .article-body strong { color: var(--text); }
+    .article-body pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <div class="hero-eyebrow" style="margin-bottom:10px;"><span class="hero-dot" aria-hidden="true"></span><span>ENGINEERING GUIDE</span></div>
+      <h1>MCP Server Configuration Guide (`mcp.json`) for Cursor, Claude &amp; VS Code</h1>
+      <p>Step-by-step guide to wiring Model Context Protocol (mcp.json) servers for GitHub, PostgreSQL, Filesystem, and Playwright safely.</p>
+      <div class="toolbar" style="margin-top:14px;">
+        <a class="btn" href="../tools/mcp-config-builder.html">Build Your mcp.json Visually →</a>
+        <a class="btn secondary" href="../pro-bundle.html">Get All 6 Pro Playbooks ($9)</a>
+      </div>
+    </div>
+
+    <article class="panel article-body">
+<h2>Model Context Protocol (mcp.json) – Overview</h2>
+<p>The Model Context Protocol (MCP) is a lightweight JSON contract that tells AI‑enabled clients (Cursor, Claude Desktop, VS Code extensions) how to locate and invoke a local LLM server. Proper placement, secure token handling, and robust server configuration are essential for reliable, safe operation.</p>
+
+<h2>1. Where Each Client Stores <strong>mcp.json</strong></h2>
+<ul>
+  <li><strong>Cursor</strong>
+    <ul>
+      <li>Path: <code>%APPDATA%\Cursor\mcp.json</code> on Windows, <code>~/Library/Application Support/Cursor/mcp.json</code> on macOS, <code>~/.config/Cursor/mcp.json</code> on Linux.</li>
+      <li>The file is read at startup; if missing, Cursor falls back to the default OpenAI endpoint.</li>
+    </ul>
+  </li>
+  <li><strong>Claude Desktop</strong>
+    <ul>
+      <li>Path: <code>%LOCALAPPDATA%\Anthropic\Claude\mcp.json</code> (Windows) or <code>~/Library/Application Support/Anthropic/Claude/mcp.json</code> (macOS) or <code>~/.config/anthropic/claude/mcp.json</code> (Linux).</li>
+      <li>Claude Desktop watches the file for changes, allowing hot‑swap of server URLs without a restart.</li>
+    </ul>
+  </li>
+  <li><strong>VS Code (AI extensions)</strong>
+    <ul>
+      <li>Path: <code>~/.vscode/mcp.json</code> (global) or <code>.vscode/mcp.json</code> inside a workspace for project‑specific overrides.</li>
+      <li>When both exist, the workspace file takes precedence.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>2. Stdio vs SSE Server Implementations</h2>
+<p>Two common patterns for exposing a local LLM are:</p>
+
+<h3>2.1 Stdio (Standard Input/Output) – <strong>npx</strong> Example</h3>
+<pre><code>npx @mlc/llm-server@latest \
+  --model /models/phi-2.gguf \
+  --port 0 \
+  --protocol stdio \
+  --token $MCP_TOKEN
+</code></pre>
+<ul>
+  <li>Runs the server as a child process; communication happens over stdin/stdout streams.</li>
+  <li>Ideal for quick prototyping because no network stack is involved.</li>
+  <li>Limitations: single‑client only, no built‑in reconnection logic, and the process must stay alive for the entire session.</li>
+</ul>
+
+<h3>2.2 Server‑Sent Events (SSE) – <strong>uvx</strong> Example</h3>
+<pre><code>uvx @mlc/llm-server@latest \
+  --model /models/phi-2.gguf \
+  --port 8080 \
+  --protocol sse \
+  --token $MCP_TOKEN \
+  --cors "*"
+</code></pre>
+<ul>
+  <li>Spawns an HTTP server that streams JSON chunks via SSE (<code>Content-Type: text/event-stream</code>).</li>
+  <li>Supports multiple concurrent clients (Cursor, Claude Desktop, VS Code) on the same machine.</li>
+  <li>Works behind firewalls because it uses plain HTTP; add <code>--tls</code> for encrypted transport if needed.</li>
+</ul>
+
+<h2>3. Securing API Tokens & Least‑Privilege Filesystem Paths</h2>
+<p>Tokens grant access to your LLM and, potentially, external services. Treat them like passwords.</p>
+
+<h3>3.1 Token Storage Best Practices</h3>
+<ul>
+  <li>Never hard‑code tokens in <code>mcp.json</code>. Use environment variables and reference them at runtime.</li>
+  <li>On Unix‑like systems, set <code>chmod 600 ~/.config/.../mcp.json</code> so only your user can read/write.</li>
+  <li>On Windows, mark the file as <strong>Hidden</strong> and restrict ACLs to the current user.</li>
+  <li>Rotate tokens regularly (e.g., every 90 days) and revoke old ones immediately.</li>
+</ul>
+
+<h3>3.2 Least‑Privilege Path Configuration</h3>
+<ul>
+  <li>Place the server binary in a directory owned by the user, not <code>/usr/local/bin</code> or <code>C:\Program Files</code>, unless you need system‑wide access.</li>
+  <li>When using <code>--model</code>, point to a read‑only directory (e.g., <code>/opt/models</code>) with <code>chmod 755</code> so the server can read but not modify files.</li>
+  <li>Run the server under a dedicated, non‑admin user account (e.g., <code>llmuser</code>) and use <code>sudo -u llmuser</code> to start it.</li>
+  <li>Enable OS‑level sandboxing where available (e.g., <code>firejail</code> on Linux) to contain file system exposure.</li>
+</ul>
+
+<h3>3.3 Example Secure <strong>mcp.json</strong></h3>
+<pre><code>{
+  "url": "http://127.0.0.1:8080/v1",
+  "protocol": "sse",
+  "token_env": "MCP_TOKEN",
+  "model_name": "phi-2",
+  "allowed_paths": [
+    "/opt/models/phi-2.gguf"
+  ]
+}
+</code></pre>
+<p>Clients will read <code>MCP_TOKEN</code> from the environment, never from disk.</p>
+
+<h2>4. Troubleshooting Server Startup Failures</h2>
+<p>When a client reports “Unable to connect to MCP server,” follow this checklist.</p>
+
+<h3>4.1 Common Failure Modes</h3>
+<ul>
+  <li><strong>Port Conflict</strong>: Another process already bound to the requested port.</li>
+  <li><strong>Missing Model File</strong>: Path typo or insufficient read permissions.</li>
+  <li><strong>Invalid Token</strong>: Environment variable not set or token format rejected.</li>
+  <li><strong>Protocol Mismatch</strong>: Client expects <code>sse</code> but server started with <code>stdio</code>, or vice‑versa.</li>
+  <li><strong>Firewall / SELinux</strong>: Outbound/inbound traffic blocked for the chosen port.</li>
+</ul>
+
+<h3>4.2 Diagnostic Commands</h3>
+<pre><code># Verify the server is listening (replace 8080 with your port)
+netstat -tuln | grep 8080
+
+# Check environment token
+echo $MCP_TOKEN
+
+# Run the server in verbose mode
+uvx @mlc/llm-server@latest --verbose ...
+
+# Inspect logs (default location: ~/.cache/llm-server/log.txt)
+cat ~/.cache/llm-server/log.txt
+</code></pre>
+
+<h3>4.3 Quick Fixes</h3>
+<ul>
+  <li><strong>Port Conflict</strong>: Change <code>--port</code> to an unused value (e.g., <code>--port 0</code> for auto‑assign) and update <code>mcp
+    </article>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Want all 6 copy-paste AI &amp; AppSec Playbooks + 18 Offline Utilities?</h3>
+        <p>Download the complete QuickTools Engineering Kit (`AGENTS.md` pack, OWASP audit prompts, PR rubric, legacy migration, MCP configs &amp; SQL guide) for $9 one-time.</p>
+      </div>
+      <a class="btn" href="https://kingnguyen1.gumroad.com/l/qjgolt" target="_blank" rel="noopener">Download the $9 Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools Engineering Guides</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+</body>
+</html>

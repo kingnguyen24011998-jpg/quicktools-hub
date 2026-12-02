@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 Proven Ways to Cut LLM API Token Costs by 50%+ in Production — QuickTools</title>
+  <meta name="description" content="Engineering strategies to reduce OpenAI, Anthropic Claude, and Gemini API bills using prompt caching, model routing, and compact schemas." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/guides/reduce-llm-api-token-costs.html" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .article-body { line-height: 1.72; color: var(--text); max-width: 76ch; }
+    .article-body h2 { margin-top: 28px; margin-bottom: 10px; font-size: 1.28rem; }
+    .article-body h3 { margin-top: 20px; margin-bottom: 8px; font-size: 1.06rem; color: var(--accent); }
+    .article-body p, .article-body li { color: var(--muted); font-size: 0.97rem; }
+    .article-body strong { color: var(--text); }
+    .article-body pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <div class="hero-eyebrow" style="margin-bottom:10px;"><span class="hero-dot" aria-hidden="true"></span><span>ENGINEERING GUIDE</span></div>
+      <h1>7 Proven Ways to Cut LLM API Token Costs by 50%+ in Production</h1>
+      <p>Engineering strategies to reduce OpenAI, Anthropic Claude, and Gemini API bills using prompt caching, model routing, and compact schemas.</p>
+      <div class="toolbar" style="margin-top:14px;">
+        <a class="btn" href="../tools/llm-cost-calculator.html">Calculate Your Monthly LLM API Cost →</a>
+        <a class="btn secondary" href="../pro-bundle.html">Get All 6 Pro Playbooks ($9)</a>
+      </div>
+    </div>
+
+    <article class="panel article-body">
+<h2>Overview</h2>
+<p>Large‑language‑model (LLM) APIs can dominate cloud budgets, especially when you treat every request as a monolithic call to the most capable model. By applying a handful of engineering tactics you can slash your monthly spend by ≈ 50 % while preserving—or even improving—overall system quality.</p>
+
+<h2>1. Cache Prompt Prefixes</h2>
+<p>Many applications prepend a static “system prompt” that defines tone, format, or domain knowledge. Sending this prefix on every request wastes tokens and dollars.</p>
+<ul>
+<li><strong>Identify immutable sections</strong>: Anything that never changes per user (e.g., “You are a helpful assistant that returns JSON with keys <code>status</code> and <code>data</code>.”)</li>
+<li><strong>Store server‑side</strong>: Keep the prefix in memory (Redis, in‑process LRU cache) and concatenate only the dynamic user input before the API call.</li>
+<li><strong>Leverage model‑side system messages</strong> (when supported): Some providers accept a separate <code>system</code> field that isn’t counted against <code>prompt_tokens</code>.</li>
+</ul>
+<p>Result: You eliminate up to 30 % of prompt tokens for repetitive workloads.</p>
+
+<h2>2. Tiered Model Routing</h2>
+<p>Not every task needs a frontier model. Split your workload into two (or more) tiers and route accordingly.</p>
+
+<h3>Classification Tier</h3>
+<p>Use lightweight, cost‑effective models for simple decisions:</p>
+<ul>
+<li><strong>Flash/Mini models</strong> (e.g., <code>gpt‑3.5‑turbo‑mini</code>, <code>deepseek‑coder‑lite</code>) – 5‑10 ¢/1 K tokens.</li>
+<li><strong>Typical use‑cases</strong>: intent detection, sentiment analysis, keyword extraction, routing to downstream pipelines.</li>
+</ul>
+
+<h3>Reasoning Tier</h3>
+<p>Reserve expensive frontier models for tasks that truly need deep reasoning or extensive context:</p>
+<ul>
+<li><strong>Models</strong>: <code>gpt‑4‑turbo</code>, <code>claude‑3‑sonnet</code>, <code>deepseek‑deep</code>.</li>
+<li><strong>Typical use‑cases</strong>: multi‑step problem solving, code generation, nuanced summarization.</li>
+</ul>
+
+<p><strong>Implementation tip</strong>: Build a thin “router” service that first calls a cheap classifier. If the confidence exceeds a configurable threshold, forward the request to the reasoning tier; otherwise, return the cheap result.</p>
+
+<h2>3. Enforce Max‑Tokens Caps</h2>
+<p>Unbounded <code>max_tokens</code> parameters are a common source of runaway costs.</p>
+<ul>
+<li><strong>Set sensible defaults</strong>: 128 tokens for classification, 256‑512 tokens for short answers, 1024 tokens for long‑form generation.</li>
+<li><strong>Dynamic caps</strong>: Adjust the limit based on input length (e.g., <code>max_tokens = min(1024, 2048 - prompt_tokens)</code>) to stay within the provider’s context window.</li>
+<li><strong>Fail‑fast handling</strong>: If the model returns a <code>finish_reason</code> of <code>length</code>, log and optionally retry with a higher cap only when business‑critical.</li>
+</ul>
+
+<h2>4. Structured JSON Key Compaction</h2>
+<p>When you ask the model to emit JSON, verbose key names can add hundreds of tokens across many calls.</p>
+<ul>
+<li><strong>Define a compact schema</strong> once, e.g.:
+<pre><code>{
+  "s": "status",
+  "d": "data",
+  "e": "error"
+}
+</code></pre>
+</li>
+<li><strong>Document the mapping</strong> for downstream services so they can expand keys back to their full form.</li>
+<li><strong>Validate with a JSON schema</strong> that references the short keys, preventing malformed output.</li>
+</ul>
+<p>This simple rename can shave 2‑4 tokens per response, which compounds dramatically at scale.</p>
+
+<h2>5. Batch API Calls</h2>
+<p>Most LLM providers expose a bulk endpoint (or you can simulate one with parallelism). Batch processing reduces per‑request overhead and improves throughput.</p>
+<ul>
+<li><strong>Group similar inputs</strong>: Collect up to the provider’s maximum batch size (often 16‑32 items) before sending.</li>
+<li><strong>Use <code>messages</code> array concatenation</strong>:
+<pre><code>[
+  {"role":"user","content":"Input 1"},
+  {"role":"assistant","content":"<placeholder>"},
+  {"role":"user","content":"Input 2"},
+  {"role":"assistant","content":"<placeholder>"}
+]
+</code></pre>
+The model will generate a single concatenated response that you split post‑hoc.</li>
+<li><strong>Parallel pipelines</strong>: While one batch is in flight, continue queuing new items; this hides latency without extra token cost.</li>
+</ul>
+
+<h2>6. Monitoring &amp; Alerting</h2>
+<p>Cost‑saving tactics only work when you can see their impact.</p>
+<ul>
+<li><strong>Track token usage per tier</strong> (prefix, classification, reasoning) using provider usage logs.</li>
+<li><strong>Set alerts</strong> for sudden spikes in <code>prompt_tokens</code> or <code>completion_tokens</code> beyond baseline.</li>
+<li><strong>Automate rollback</strong>: If a new routing rule pushes costs > 10 % above target, revert to the previous stable configuration.</li>
+</ul>
+
+<h2>7. Continuous Refactoring Loop</h2>
+<p>Optimization is iterative. Adopt a short feedback cycle:</p>
+<ol>
+<li>Measure baseline cost for a representative traffic sample.</li>
+<li>Apply one tactic (e.g., prefix caching) and re‑measure.</li>
+<li>Document token savings and any latency impact.</li>
+<li>Commit the change, then move to the next tactic.</li>
+</ol>
+<p>Over time you’ll accumulate a “cost‑reduction playbook” that can be applied to new services with minimal effort.</p>
+
+<h2>Putting It All Together</h2>
+<p>Below is a minimal Node.js snippet that demonstrates the combined workflow:</p>
+<pre><code>const redis = require('redis').createClient();
+const fetch = require('node-fetch');
+
+const PREFIX_KEY = 'prompt:prefix';
+const PREFIX = "You are a concise assistant that returns JSON with keys s,status d,data e,error.";
+
+// Ensure prefix is cached
+async function getPrefix() {
+  let cached = await redis.get(PREFIX_KEY);
+  if (!cached) {
+    await redis.set(PREFIX_KEY, PREFIX);
+    cached = PREFIX;
+  }
+  return cached;
+}
+
+// Simple router
+async function routeRequest(userInput) {
+  const prefix = await getPrefix();
+  const classification = await callModel('flash-mini', `${prefix}\nClassify: ${userInput}`);
+  if (classification.includes('simple')) {
+    return classification; // cheap result
+  }
+  // Complex path – use reasoning model with caps
+  const payload = {
+    model: 'gpt-4-turbo',
+    messages: [{role:'system',content:prefix},{
+    </article>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Want all 6 copy-paste AI &amp; AppSec Playbooks + 18 Offline Utilities?</h3>
+        <p>Download the complete QuickTools Engineering Kit (`AGENTS.md` pack, OWASP audit prompts, PR rubric, legacy migration, MCP configs &amp; SQL guide) for $9 one-time.</p>
+      </div>
+      <a class="btn" href="https://kingnguyen1.gumroad.com/l/qjgolt" target="_blank" rel="noopener">Download the $9 Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools Engineering Guides</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+</body>
+</html>

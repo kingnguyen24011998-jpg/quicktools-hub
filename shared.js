@@ -23,8 +23,8 @@
     { slug: 'tools/color-converter.html', name: 'HEX ↔ RGB ↔ HSL Color', cat: 'CSS', kw: 'color picker hex rgb hsl' }
   ];
 
-  const isToolPage = window.location.pathname.includes('/tools/');
-  const prefix = isToolPage ? '../' : '';
+  const isSubPage = /\/(tools|guides)\//.test(window.location.pathname);
+  const prefix = isSubPage ? '../' : '';
 
   window.qtToggleTheme = function () {
     const current = document.documentElement.getAttribute('data-theme') || 'dark';

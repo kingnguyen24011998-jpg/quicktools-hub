@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Is `/llms.txt`? Complete Guide to AI Search &amp; Documentation Indexing — QuickTools</title>
+  <meta name="description" content="Learn how the /llms.txt standard helps ChatGPT, Perplexity, and Claude read your documentation cleanly and drive developer traffic." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/guides/llms-txt-seo-guide.html" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .article-body { line-height: 1.72; color: var(--text); max-width: 76ch; }
+    .article-body h2 { margin-top: 28px; margin-bottom: 10px; font-size: 1.28rem; }
+    .article-body h3 { margin-top: 20px; margin-bottom: 8px; font-size: 1.06rem; color: var(--accent); }
+    .article-body p, .article-body li { color: var(--muted); font-size: 0.97rem; }
+    .article-body strong { color: var(--text); }
+    .article-body pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <div class="hero-eyebrow" style="margin-bottom:10px;"><span class="hero-dot" aria-hidden="true"></span><span>ENGINEERING GUIDE</span></div>
+      <h1>What Is `/llms.txt`? Complete Guide to AI Search &amp; Documentation Indexing</h1>
+      <p>Learn how the /llms.txt standard helps ChatGPT, Perplexity, and Claude read your documentation cleanly and drive developer traffic.</p>
+      <div class="toolbar" style="margin-top:14px;">
+        <a class="btn" href="../tools/llms-txt-generator.html">Generate Your /llms.txt File Free →</a>
+        <a class="btn secondary" href="../pro-bundle.html">Get All 6 Pro Playbooks ($9)</a>
+      </div>
+    </div>
+
+    <article class="panel article-body">
+      <h2>1. Why Raw HTML Hurts AI Search &amp; Coding Agents</h2>
+      <p>Traditional web crawlers parse DOM trees, navigation menus, cookie banners, and inline scripts to index pages. Large Language Models (ChatGPT Search, Perplexity, Claude, and IDE agents like Cursor or Antigravity), however, operate under strict context-window and latency budgets. Feeding 80 KB of hydrated HTML noise when the actual API documentation is 4 KB of Markdown wastes tokens and degrades answer accuracy.</p>
+      <p>The <strong><code>/llms.txt</code> specification</strong> solves this by placing a concise, predictable Markdown index at the root of your domain (<code>https://yourdomain.com/llms.txt</code>) that points AI agents directly to clean Markdown mirrors or canonical technical pages.</p>
+
+      <h2>2. Exact `/llms.txt` Markdown Structure</h2>
+      <p>A compliant <code>llms.txt</code> file follows four deterministic rules in strict order:</p>
+      <ul>
+        <li><strong>H1 Title (Required):</strong> The name of your project, product, or documentation site (<code># Project Name</code>).</li>
+        <li><strong>Blockquote Summary (Recommended):</strong> A single high-signal sentence prefixed with <code>&gt;</code> explaining what the product does and who it serves.</li>
+        <li><strong>H2 Topic Sections:</strong> Grouped Markdown link lists (e.g., <code>## Docs</code>, <code>## API Reference</code>) formatted as <code>- [Title](URL): Brief context note</code>.</li>
+        <li><strong><code>## Optional</code> Section:</strong> Secondary links (pricing, changelogs, legal) that agents can skip when context is tight.</li>
+      </ul>
+
+      <h2>3. Copy-Paste SaaS `/llms.txt` Example</h2>
+<pre><code># PulseQueue API
+
+&gt; Serverless webhook queuing, automatic retries, and dead-letter replay for Node.js and Python backends.
+
+## Core Documentation
+
+- [Quickstart](https://docs.pulsequeue.dev/quickstart.md): Deploy your first queue in 3 minutes
+- [REST API Reference](https://docs.pulsequeue.dev/api.md): Endpoints, bearer auth, and rate limits
+- [Webhook Verification](https://docs.pulsequeue.dev/security.md): Ed25519 &amp; HMAC-SHA256 signature validation
+
+## Optional
+
+- [Pricing &amp; Quotas](https://pulsequeue.dev/pricing): Free tier limits and throughput tiers
+- [Changelog](https://docs.pulsequeue.dev/changelog.md): Recent SDK updates</code></pre>
+
+      <h2>4. Pairing `/llms.txt` With `robots.txt` and `sitemap.xml`</h2>
+      <p><code>/llms.txt</code> complements rather than replaces <code>sitemap.xml</code>. Keep <code>sitemap.xml</code> exhaustive for Googlebot and Bingbot, while curating <code>/llms.txt</code> around your highest-value technical entry points so AI assistants recommend your product accurately.</p>
+    </article>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Want all 6 copy-paste AI &amp; AppSec Playbooks + 18 Offline Utilities?</h3>
+        <p>Download the complete QuickTools Engineering Kit (`AGENTS.md` pack, OWASP audit prompts, PR rubric, legacy migration, MCP configs &amp; SQL guide) for $9 one-time.</p>
+      </div>
+      <a class="btn" href="https://kingnguyen1.gumroad.com/l/qjgolt" target="_blank" rel="noopener">Download the $9 Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools Engineering Guides</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+</body>
+</html>

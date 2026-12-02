@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Write an Effective AGENTS.md &amp; CLAUDE.md in 2026 (With Templates) — QuickTools</title>
+  <meta name="description" content="Practical guide to structuring AGENTS.md, CLAUDE.md, and GEMINI.md files for Cursor, Claude Code, and Antigravity without bloating context tokens." />
+  <link rel="canonical" href="https://quicktools-hub-ec8.pages.dev/guides/how-to-write-agents-md.html" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .article-body { line-height: 1.72; color: var(--text); max-width: 76ch; }
+    .article-body h2 { margin-top: 28px; margin-bottom: 10px; font-size: 1.28rem; }
+    .article-body h3 { margin-top: 20px; margin-bottom: 8px; font-size: 1.06rem; color: var(--accent); }
+    .article-body p, .article-body li { color: var(--muted); font-size: 0.97rem; }
+    .article-body strong { color: var(--text); }
+    .article-body pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.84rem; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="site-header"></header>
+  <main class="container">
+    <div class="page-head">
+      <div class="hero-eyebrow" style="margin-bottom:10px;"><span class="hero-dot" aria-hidden="true"></span><span>ENGINEERING GUIDE</span></div>
+      <h1>How to Write an Effective AGENTS.md &amp; CLAUDE.md in 2026 (With Templates)</h1>
+      <p>Practical guide to structuring AGENTS.md, CLAUDE.md, and GEMINI.md files for Cursor, Claude Code, and Antigravity without bloating context tokens.</p>
+      <div class="toolbar" style="margin-top:14px;">
+        <a class="btn" href="../tools/agents-md-generator.html">Open Interactive AGENTS.md Generator →</a>
+        <a class="btn secondary" href="../pro-bundle.html">Get All 6 Pro Playbooks ($9)</a>
+      </div>
+    </div>
+
+    <article class="panel article-body">
+<h2>Optimizing AGENTS.md for AI Coding Agents</h2>
+
+<p>AI coding agents like Claude Code and Cursor rely on context windows to understand your codebase. The <code>AGENTS.md</code> or <code>CLAUDE.md</code> file serves as the primary instruction set. However, many developers treat this file as a dumping ground for every rule, style guide, and historical decision. This approach is counterproductive. LLMs suffer from "attention dilution" when forced to process thousands of lines of low-signal text. A bloated 2,000-line rules document often leads to the model ignoring critical constraints because the signal-to-noise ratio is too low. The goal is not to document everything, but to document only what the agent needs to make correct, consistent decisions in real-time.</p>
+
+<h2>The Four Essential Sections</h2>
+
+<p>To maximize accuracy, structure your file into four distinct, high-signal sections. Keep the total length under 100 lines if possible.</p>
+
+<ul>
+    <li><strong>Project Overview:</strong> A 2-3 sentence summary of what the application does, its primary user, and the tech stack. This grounds the agent in the domain context.</li>
+    <li><strong>Exact Build & Test Commands:</strong> Provide the precise shell commands to install dependencies, run the dev server, execute tests, and lint code. Ambiguity here causes the agent to hallucinate commands or skip verification steps.</li>
+    <li><strong>Architecture Boundaries:</strong> Define the "map" of the codebase. Specify which directories handle API logic, UI components, or data access. Explicitly state where new files should be created to prevent structural drift.</li>
+    <li><strong>Anti-Patterns & Strict Rules:</strong> List specific things the agent must <em>never</em> do. This is the highest-leverage section. Instead of saying "write clean code," say "Do not use <code>any</code> in TypeScript" or "Do not modify the <code>migrations/</code> directory directly."</li>
+</ul>
+
+<h2>Concrete Example: Next.js and Python</h2>
+
+<p>Below is a concise, copy-pasteable template for a full-stack project using Next.js (frontend) and a Python FastAPI backend. Notice the brevity and the focus on actionable constraints.</p>
+
+<pre><code># AGENTS.md
+
+## Overview
+E-commerce platform. Frontend: Next.js 14 (App Router). Backend: Python FastAPI.
+Database: PostgreSQL. Auth: NextAuth.js.
+
+## Commands
+- Install: `npm install` (frontend), `pip install -r requirements.txt` (backend)
+- Dev: `npm run dev` (frontend), `uvicorn main:app --reload` (backend)
+- Test: `npm run test` (frontend), `pytest` (backend)
+- Lint: `npm run lint`, `ruff check .`
+
+## Architecture
+- `frontend/app/`: Next.js App Router pages and layouts.
+- `frontend/components/`: Reusable UI components.
+- `backend/api/`: FastAPI route handlers.
+- `backend/models/`: SQLAlchemy database models.
+- **Rule:** Frontend must call backend via `/api` proxy or direct fetch. Do not import backend Python code into frontend.
+
+## Anti-Patterns & Strict Rules
+- **NEVER** use `any` in TypeScript. Use explicit types or `unknown`.
+- **NEVER** commit `.env` files. Use `.env.example`.
+- **ALWAYS** use `async/await` for database calls in FastAPI.
+- **DO NOT** modify `package.json` or `requirements.txt` manually. Use package managers.
+- **STRICT:** All API responses must follow the shape `{ data: ..., error: ... }`.
+- **STRICT:** Do not create new database migrations. Ask the user to generate them.
+</code></pre>
+
+<h2>Common Mistakes to Avoid</h2>
+
+<p>Even with a good structure, developers often make errors that degrade agent performance.</p>
+
+<ul>
+    <li><strong>Copying Entire Style Guides:</strong> Do not paste your team’s 50-page coding standards. Summarize only the non-negotiables that differ from standard defaults. If your style is standard, omit it.</li>
+    <li><strong>Vague Instructions:</strong> Avoid phrases like "keep code clean" or "follow best practices." LLMs interpret these subjectively. Replace with specific constraints like "Use functional components only" or "Limit function length to 20 lines."</li>
+    <li><strong>Outdated Commands:</strong> If your build command changes, update the file immediately. An agent following stale instructions will fail silently or produce broken builds. Treat this file as living documentation that must be version-controlled with the code.</li>
+    <li><strong>Ignoring Negative Constraints:</strong> Positive instructions ("do this") are less effective than negative constraints ("do not do that") for preventing common hallucinations. Explicitly ban the specific mistakes you see the agent make repeatedly.</li>
+    <li><strong>Over-Explaining Context:</strong> The agent can read the code. Do not describe what a file does if the file name and contents are self-evident. Focus on the <em>why</em> and the <em>boundaries</em>, not the <em>what</em>.</li>
+</ul>
+
+<p>By adhering to this concise, high-signal format, you reduce token consumption, improve the agent’s ability to focus on critical constraints, and significantly increase the reliability of the code it generates. The best <code>AGENTS.md</code> is the one that is short enough to be read in 30 seconds but specific enough to prevent 90% of common errors.</p>
+    </article>
+
+    <section class="pro-banner">
+      <div>
+        <h3>Want all 6 copy-paste AI &amp; AppSec Playbooks + 18 Offline Utilities?</h3>
+        <p>Download the complete QuickTools Engineering Kit (`AGENTS.md` pack, OWASP audit prompts, PR rubric, legacy migration, MCP configs &amp; SQL guide) for $9 one-time.</p>
+      </div>
+      <a class="btn" href="https://kingnguyen1.gumroad.com/l/qjgolt" target="_blank" rel="noopener">Download the $9 Kit →</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>QuickTools Engineering Guides</span><span><a href="../index.html">All 18 Tools</a> · <a href="../llms.txt">llms.txt</a> · <a href="../privacy.html">Privacy</a></span></div></footer>
+  <script src="../shared.js"></script>
+</body>
+</html>
